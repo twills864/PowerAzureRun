@@ -1,4 +1,5 @@
 ﻿using AzureSpreadsheetParser.Models;
+using Newtonsoft.Json;
 
 namespace AzureSpreadsheetParser.DevTest;
 
@@ -8,15 +9,99 @@ internal class Program
     {
         using var _ = Jello.World();
 
-        TestPortalString();
-        TestConfig();
+        //TestPortalString();
+        //TestConfig();
+        //TestBold();
+        var suites = FakeTestSuite();
     }
 
 
-    static void TestPortalString()
+    static List<ToolSuite> FakeTestSuite()
     {
-        var p = new PortalString("https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets");
-        var x = p.FriendlyName;
+        string[] fakeTools = ["BackScratcher", "HackerHacker", "CatRemover", "ShakeZuler", "MicRuler", "OldSchooler"];
+        string Env = "Dev";
+        string env = Env.ToLower(); ;
+
+        var suites = fakeTools.Select(Fake.ToolSuite).ToList();
+
+        var serialized = DbStringUtil.SetClipboard(suites);
+        Console.WriteLine(serialized);
+
+        var test = suites[0].Portal.Dev.SqlDatabase;
+
+        return suites;
+    }
+
+    static List<ToolSuite> FakeTestSuite_Manual()
+    {
+        string[] fakeTools = ["BackScratcher", "HackerHacker", "CatRemover", "ShakeZuler", "MicRuler", "OldSchooler"];
+        string Env = "Dev";
+        string env = Env.ToLower(); ;
+
+        var suites = new List<ToolSuite>(fakeTools.Length);
+
+        foreach (var MyTool in fakeTools)
+        {
+            string mytool = MyTool.ToLowerInvariant();
+            string my_tool = mytool; //StringUtil.ToLowercaseDashed(MyTool);
+
+            ToolSuite suite = new ToolSuite()
+            {
+                ToolName = MyTool,
+
+                Folder = $"C:/Users/me/source/repos/{MyTool}/MyOrg.{MyTool}",
+                Solution = $"C:/Users/me/source/repos/{MyTool}/MyOrg.{MyTool}/{MyTool}.sln",
+
+                DevOps = new DevOpsSuite()
+                {
+                    RepoName = MyTool,
+
+                    Pipeline = $"https://dev.azure.com/{Configuration.RepoOrganizationName}/{Configuration.RepoProjectName}/_release?_a=releases&view=mine&definitionId={RandomUtil.ToNumberHash99($"{MyTool}/Pipeline")}",
+                    Release = $"https://dev.azure.com/{Configuration.RepoOrganizationName}/{Configuration.RepoProjectName}/_release?_a=releases&view=mine&definitionId={RandomUtil.ToNumberHash99($"{MyTool}/Release")}"
+                },
+
+                Portal = new PortalSuite()
+                {
+                    ToolName = MyTool,
+
+                    Dev = new PortalEnvironmentSuite()
+                    {
+                        EnvironmentName = "Dev",
+
+                        KeyVault = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.KeyVault/vaults/{env}-myorg-{my_tool}-kv/secrets",
+                        AppInsights = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Insights/components/{env}-myorg-{my_tool}-applicationinsights/overview",
+                        Apps = new PortalEnvironmentSuite.AppSuite()
+                        {
+                            Api = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Web/sites/{env}-myorg-{my_tool}-api/appServices",
+                            Web = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Web/sites/{env}-myorg-{my_tool}-web/appServices",
+                            Handlers = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Web/sites/{env}-myorg-{my_tool}-handlers/appServices",
+                            FailedMessageHandlers = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Web/sites/{env}-myorg-{my_tool}-fmp/appServices",
+                            Functions = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Web/sites/{env}-myorg-{my_tool}-functions/appServices"
+                        },
+                        SqlServer = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Sql/servers/{env}myorg{mytool}sql/overview",
+                        SqlDatabase = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Sql/servers/{env}myorg{mytool}sql/databases/{Env}MyOrg{MyTool}SQL/overview",
+                        Storage = $"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{Env}-{MyTool}/providers/Microsoft.Storage/storageAccounts/{env}myorg{mytool}storage/containersList",
+                    }
+                }
+            };
+            suite.FillRoot();
+            suites.Add(suite);
+        }
+
+        var serialized = DbStringUtil.SetClipboard(suites);
+        Console.WriteLine(serialized);
+
+        var test = suites[0].Portal.Dev.SqlDatabase;
+
+        return suites;
+    }
+
+    static void TestBold()
+    {
+        const string Input = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !!!";
+
+        string display = $"{Input}\r\n{Input.Bold()}\r\n{Input.Italic()}\r\n{Input.BoldItalic()}";
+        "Optional Breakpoint Here".StartsWith("");
     }
 
     static void TestConfig()
@@ -24,6 +109,12 @@ internal class Program
         var s = Configuration.RepoOrganizationName;
         var s2 = Configuration.RepoProjectName;
         "Optional Breakpoint Here".StartsWith("");
+    }
+
+    static void TestPortalString()
+    {
+        var p = new PortalString("https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets");
+        var x = p.FriendlyName;
     }
 }
 

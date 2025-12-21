@@ -1,14 +1,16 @@
 ﻿using AzureSpreadsheetParser.Spreadsheet;
+using System.Diagnostics;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace AzureSpreadsheetParser.Models;
 
+[DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class ToolSuite
 {
     /// <summary>
     /// <example><code>MyTool</code></example>
     /// </summary>
-    public string Tool { get; set; }
+    public required string ToolName { get; set; }
 
     // Local
 
@@ -34,29 +36,47 @@ public class ToolSuite
         DevOps = new DevOpsSuite()
         {
             RepoName = row.DevOpsRepoName,
+
             Pipeline = row.Pipeline,
             Release = row.Release
         };
 
         Portal = new PortalSuite()
         {
-            KeyVault = row.KeyVault,
-            AppInsights = row.AppInsights,
+            ToolName = row.Tool,
 
-            App = new PortalSuite.AppSuite()
+            Dev = new PortalEnvironmentSuite()
             {
-                Api = row.ApiAppService,
-                Web = row.WebAppService,
-                Handlers = row.HandlersAppService,
-                FailedMessageHandlers = row.FailedMessageHandlersAppService,
-                Functions = row.FunctionApp,
-            },
+                EnvironmentName = "Dev",
 
-            SqlServer = row.SqlServer,
-            SqlDatabase = row.SqlDatabase,
-            Storage = row.Storage,
-        }
-        ;
+                KeyVault = row.KeyVault,
+                AppInsights = row.AppInsights,
+
+                Apps = new PortalEnvironmentSuite.AppSuite()
+                {
+                    Api = row.ApiAppService,
+                    Web = row.WebAppService,
+                    Handlers = row.HandlersAppService,
+                    FailedMessageHandlers = row.FailedMessageHandlersAppService,
+                    Functions = row.FunctionApp,
+                },
+
+                SqlServer = row.SqlServer,
+                SqlDatabase = row.SqlDatabase,
+                Storage = row.Storage,
+            }
+        };
+    }
+
+    public void FillRoot()
+    {
+        DevOps.FillRoot(this);
+        Portal.FillRoot(this);
+
+    }
+    private string GetDebuggerDisplay()
+    {
+        return $"{{{ToolName}}}";
     }
 }
 

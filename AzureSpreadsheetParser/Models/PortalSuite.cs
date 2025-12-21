@@ -1,61 +1,38 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
+﻿using System.Diagnostics;
 
 namespace AzureSpreadsheetParser.Models;
 
+[DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class PortalSuite
 {
     /// <summary>
-    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets</code></example>
+    /// <example><code>MyTool</code></example>
     /// </summary>
-    public string KeyVault { get; set; }
+    public required string ToolName { get; set; }
 
-    /// <summary>
-    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Insights/components/dev-myorg-mytool-applicationinsights/overview</code></example>
-    /// </summary>
-    public string AppInsights { get; set; }
+    public PortalEnvironmentSuite Dev { get; set; }
+    public PortalEnvironmentSuite QA { get; set; }
+    public PortalEnvironmentSuite UT { get; set; }
+    public PortalEnvironmentSuite Prod { get; set; }
 
-    public AppSuite App { get; set; }
+    public ToolSuite _Root { get; set; }
 
-    /// <summary>
-    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Sql/servers/devmytoolsql/overview</code></example>
-    /// </summary>
-    public string SqlServer { get; set; }
-
-    /// <summary>
-    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Sql/servers/devmytoolsql/databases/DevMyToolSQL/overview</code></example>
-    /// </summary>
-    public string SqlDatabase { get; set; }
-
-    /// <summary>
-    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Storage/storageAccounts/devorgmytoolstorage/containersList</code></example>
-    /// </summary>
-    public string Storage { get; set; }
-
-    public class AppSuite
+    public void FillRoot(ToolSuite root)
     {
-        /// <summary>
-        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-api/appServices</code></example>
-        /// </summary>
-        public string Api { get; set; }
+        _Root = root;
 
-        /// <summary>
-        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-web/appServices</code></example>
-        /// </summary>
-        public string Web { get; set; }
+        Dev?.FillRoot(root, this);
+        QA?.FillRoot(root, this);
+        UT?.FillRoot(root, this);
+        Prod?.FillRoot(root, this);
+    }
 
-        /// <summary>
-        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-handlers/appServices</code></example>
-        /// </summary>
-        public string Handlers { get; set; }
-
-        /// <summary>
-        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-fmp/appServices</code></example>
-        /// </summary>
-        public string FailedMessageHandlers { get; set; }
-
-        /// <summary>
-        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-functions/appServices</code></example>
-        /// </summary>
-        public string Functions { get; set; }
+    private string GetDebuggerDisplay()
+    {
+        var notNull = new PortalEnvironmentSuite[] { Dev, QA, UT, Prod }
+                        .Where(x => x is not null)
+                        .Select(x => x.EnvironmentName.Bold());
+        string envs = notNull.Any() ? string.Join("/", notNull) : "<None>";
+        return $"{{{_Root.ToolName} - {envs}}}";
     }
 }

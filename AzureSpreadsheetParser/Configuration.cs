@@ -11,7 +11,7 @@ public static class Configuration
 {
     private const string FileName = "Configuration.json";
     // TODO: Better config file
-    private static Lazy<JsonNode> _root = new(static () =>
+    private static readonly Lazy<JsonNode> _root = new(static () =>
     {
         string? path = null;
 

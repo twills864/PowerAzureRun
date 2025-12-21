@@ -1,0 +1,105 @@
+﻿using System.Diagnostics;
+
+namespace AzureSpreadsheetParser.Models;
+
+[DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
+public class PortalEnvironmentSuite
+{
+    /// <summary>
+    /// <example><code>Dev</code></example>
+    /// </summary>
+    public required string EnvironmentName { get; set; }
+
+    /// <summary>
+    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets</code></example>
+    /// </summary>
+    public PortalString KeyVault { get; set; }
+
+    /// <summary>
+    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Insights/components/dev-myorg-mytool-applicationinsights/overview</code></example>
+    /// </summary>
+    public PortalString AppInsights { get; set; }
+
+    public AppSuite Apps { get; set; }
+
+    [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
+    public class AppSuite
+    {
+        /// <summary>
+        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-api/appServices</code></example>
+        /// </summary>
+        public PortalString Api { get; set; }
+
+        /// <summary>
+        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-web/appServices</code></example>
+        /// </summary>
+        public PortalString Web { get; set; }
+
+        /// <summary>
+        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-handlers/appServices</code></example>
+        /// </summary>
+        public PortalString Handlers { get; set; }
+
+        /// <summary>
+        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-fmp/appServices</code></example>
+        /// </summary>
+        public PortalString FailedMessageHandlers { get; set; }
+
+        /// <summary>
+        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-functions/appServices</code></example>
+        /// </summary>
+        public PortalString Functions { get; set; }
+
+        public PortalEnvironmentSuite _Parent { get; set; }
+        public ToolSuite _Root { get; set; }
+        public void FillRoot(ToolSuite root, PortalEnvironmentSuite parent)
+        {
+            _Root = root;
+            _Parent = parent;
+        }
+        private string GetDebuggerDisplay()
+        {
+            string name = Api.ResourceName.Replace("-api", $" - api,web,handlers,fmp,functions".Bold());
+            return $"{{{name}}}";
+        }
+    }
+
+    /// <summary>
+    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Sql/servers/devmyorgmytoolsql/overview</code></example>
+    /// </summary>
+    public PortalString SqlServer { get; set; }
+
+    /// <summary>
+    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Sql/servers/devmyorgmytoolsql/databases/DevMyOrgMyToolSQL/overview</code></example>
+    /// </summary>
+    public PortalString SqlDatabase { get; set; }
+
+    /// <summary>
+    /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Storage/storageAccounts/devmyorgmytoolstorage/containersList</code></example>
+    /// </summary>
+    public PortalString Storage { get; set; }
+
+
+    public string _toolName
+    {
+        get
+        {
+            int lastDash = KeyVault.ResourceName.LastIndexOf('-');
+            string toolName = KeyVault.ResourceName[0..lastDash];
+            return toolName;
+        }
+    }
+
+    public PortalSuite _Parent { get; set; }
+    public ToolSuite _Root { get; set; }
+    public void FillRoot(ToolSuite root, PortalSuite parent)
+    {
+        _Root = root;
+        _Parent = parent;
+        Apps.FillRoot(root, this);
+    }
+    private string GetDebuggerDisplay()
+    {
+        return $"{{{_toolName}-...}}";
+    }
+}

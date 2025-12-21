@@ -1,11 +1,15 @@
-﻿namespace AzureSpreadsheetParser.Models;
+﻿using System.Diagnostics;
 
+namespace AzureSpreadsheetParser.Models;
+
+[DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
+[DebuggerTypeProxy(typeof(PortalStringDebuggerView))]
 public class PortalString
 {
     /// <summary>
     /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets</code></example>
     /// </summary>
-    public string Value { get; }
+    public string Url { get; }
 
     /// <summary><example><code>
     ///  [0] = https:
@@ -26,9 +30,8 @@ public class PortalString
 
     public PortalString(string url)
     {
-        Value = url;
+        Url = url;
         UrlSplit = url.Split("/", StringSplitOptions.RemoveEmptyEntries);
-
     }
 
 
@@ -68,11 +71,36 @@ public class PortalString
     /// </summary>
     public string? NavigateTo => UrlSplit.Length >= 13 ? UrlSplit[12] : null;
 
-    public static implicit operator string(PortalString portal) => portal.Value;
-    public override string ToString() => Value;
+    public static implicit operator PortalString(string s) => new(s);
+    public static implicit operator string(PortalString portal) => portal.Url;
+    public override string ToString() => Url;
 
+    #region Debugger Display
+    private string GetDebuggerDisplay()
+    {
+        return $"🔗{ResourceName.Italic()}";
+    }
+    private class PortalStringDebuggerView
+    {
+        private PortalString s;
+        public PortalStringDebuggerView(PortalString list)
+        {
+            this.s = list;
+        }
 
+        public string Url => s.Url;
+        public string FriendlyName => s.FriendlyName;
+        public string _02_Tenant => s.Tenant;
+        public string _05_SubscriptionId => s.SubscriptionId;
+        public string _07_ResourceGroupName => s.ResourceGroupName;
+        public string _09_ResourceTypeName => s.ResourceTypeName;
+        public string _10_ResourceSubdomain => s.ResourceSubdomain;
+        public string _11_ResourceName => s.ResourceName;
+        public string? _12_NavigateTo => s.NavigateTo;
+    }
+    #endregion
 
+    #region FriendlyName
     // TODO: Improve this algorithm
     public string FriendlyName
     {
@@ -92,6 +120,7 @@ public class PortalString
     /// </summary>
     private static readonly Dictionary<string, string> NamesMap = new()
     {
+        #region ...
         {"Microsoft.Search/searchServices", "AI Search"},
         {"Microsoft.CognitiveServices/accounts (kind: CognitiveServices)", "Azure AI services (multi-service account)"},
         {"Microsoft.CognitiveServices/accounts (kind: AIServices)", "Foundry account"},
@@ -299,5 +328,7 @@ public class PortalString
         {"Microsoft.DesktopVirtualization/applicationGroups", "Virtual desktop application group"},
         {"Microsoft.DesktopVirtualization/workspaces", "Virtual desktop workspace"},
         {"Microsoft.DesktopVirtualization/scalingPlans", "Virtual desktop scaling plan"},
+        #endregion
     };
+    #endregion
 }
