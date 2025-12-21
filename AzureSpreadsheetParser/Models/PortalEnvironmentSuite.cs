@@ -13,12 +13,12 @@ public class PortalEnvironmentSuite
     /// <summary>
     /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets</code></example>
     /// </summary>
-    public PortalString KeyVault { get; set; }
+    public PortalString? KeyVault { get; set; }
 
     /// <summary>
     /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Insights/components/dev-myorg-mytool-applicationinsights/overview</code></example>
     /// </summary>
-    public PortalString AppInsights { get; set; }
+    public PortalString? AppInsights { get; set; }
 
     public AppSuite Apps { get; set; }
 
@@ -28,27 +28,36 @@ public class PortalEnvironmentSuite
         /// <summary>
         /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-api/appServices</code></example>
         /// </summary>
-        public PortalString Api { get; set; }
+        public PortalString? Api { get; set; }
 
         /// <summary>
         /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-web/appServices</code></example>
         /// </summary>
-        public PortalString Web { get; set; }
+        public PortalString? Web { get; set; }
 
         /// <summary>
         /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-handlers/appServices</code></example>
         /// </summary>
-        public PortalString Handlers { get; set; }
+        public PortalString? Handlers { get; set; }
 
         /// <summary>
         /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-fmp/appServices</code></example>
         /// </summary>
-        public PortalString FailedMessageHandlers { get; set; }
+        public PortalString? FailedMessageHandlers { get; set; }
 
         /// <summary>
         /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-functions/appServices</code></example>
         /// </summary>
-        public PortalString Functions { get; set; }
+        public PortalString? Functions { get; set; }
+
+        public IEnumerable<PortalString?> GetAllApps()
+        {
+            yield return Api;
+            yield return Web;
+            yield return Handlers;
+            yield return FailedMessageHandlers;
+            yield return Functions;
+        }
 
         public PortalEnvironmentSuite _Parent { get; set; }
         public ToolSuite _Root { get; set; }
@@ -59,7 +68,7 @@ public class PortalEnvironmentSuite
         }
         private string GetDebuggerDisplay()
         {
-            var notNull = new (PortalString portal, string name)[]
+            var notNull = new (PortalString? portal, string name)[]
                 {
                     (Api, "Api"),
                     (Web, "Web"),
@@ -78,28 +87,30 @@ public class PortalEnvironmentSuite
     /// <summary>
     /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Sql/servers/devmyorgmytoolsql/overview</code></example>
     /// </summary>
-    public PortalString SqlServer { get; set; }
+    public PortalString? SqlServer { get; set; }
 
     /// <summary>
     /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Sql/servers/devmyorgmytoolsql/databases/DevMyOrgMyToolSQL/overview</code></example>
     /// </summary>
-    public PortalString SqlDatabase { get; set; }
+    public PortalString? SqlDatabase { get; set; }
 
     /// <summary>
     /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Storage/storageAccounts/devmyorgmytoolstorage/containersList</code></example>
     /// </summary>
-    public PortalString Storage { get; set; }
+    public PortalString? Storage { get; set; }
 
-
-    public string _toolName
+    public IEnumerable<PortalString?> GetAllApps()
     {
-        get
-        {
-            int lastDash = KeyVault.ResourceName.LastIndexOf('-');
-            string toolName = KeyVault.ResourceName[0..lastDash];
-            return toolName;
-        }
+        yield return KeyVault;
+        yield return AppInsights;
+        foreach (var app in Apps.GetAllApps())
+            yield return app;
+        yield return SqlServer;
+        yield return SqlDatabase;
+        yield return Storage;
     }
+
+    public string _toolName => GetAllApps().FirstOrDefault(x => x is not null)?.ResourceName?.SubstringBeforeLast("-") ?? _Parent.ToolName;
 
     public PortalSuite _Parent { get; set; }
     public ToolSuite _Root { get; set; }

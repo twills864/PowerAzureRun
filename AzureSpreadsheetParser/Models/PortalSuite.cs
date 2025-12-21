@@ -10,10 +10,10 @@ public class PortalSuite
     /// </summary>
     public required string ToolName { get; set; }
 
-    public PortalEnvironmentSuite Dev { get; set; }
-    public PortalEnvironmentSuite QA { get; set; }
-    public PortalEnvironmentSuite UT { get; set; }
-    public PortalEnvironmentSuite Prod { get; set; }
+    public PortalEnvironmentSuite? Dev { get; set; }
+    public PortalEnvironmentSuite? QA { get; set; }
+    public PortalEnvironmentSuite? UT { get; set; }
+    public PortalEnvironmentSuite? Prod { get; set; }
 
     public ToolSuite _Root { get; set; }
 
@@ -29,9 +29,9 @@ public class PortalSuite
 
     private string GetDebuggerDisplay()
     {
-        var notNull = new PortalEnvironmentSuite[] { Dev, QA, UT, Prod }
+        var notNull = new PortalEnvironmentSuite?[] { Dev, QA, UT, Prod }
                         .Where(x => x is not null)
-                        .Select(x => x.EnvironmentName.Bold());
+                        .Select(x => x!.EnvironmentName.Bold());
         string envs = notNull.Any() ? string.Join("/", notNull) : "<None>".Italic();
         return $"{{{_Root.ToolName} - {envs}}}";
     }

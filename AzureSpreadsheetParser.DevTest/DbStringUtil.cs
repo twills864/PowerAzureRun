@@ -65,14 +65,10 @@ internal static class DbStringUtil
         public override void WriteJson(JsonWriter writer, PortalString? value, JsonSerializer serializer)
             => writer.WriteValue(value?.Url);
 
-        public override PortalString ReadJson(
-            JsonReader reader,
-            Type objectType,
-            PortalString? existingValue,
-            bool hasExistingValue,
-            JsonSerializer serializer)
+        public override PortalString? ReadJson(JsonReader reader, Type objectType, PortalString? existingValue, bool hasExistingValue, JsonSerializer serializer)
         {
-            if (reader.TokenType == JsonToken.Null) return null;
+            if (reader.TokenType == JsonToken.Null)
+                return null;
             if (reader.TokenType != JsonToken.String)
                 throw new JsonSerializationException($"Expected string, got {reader.TokenType}");
 
@@ -82,14 +78,13 @@ internal static class DbStringUtil
 
     private sealed class IgnoreRootParentContractResolver : DefaultContractResolver
     {
-        private static readonly HashSet<string> Ignored =
-            new(StringComparer.Ordinal) { "_Root", "_Parent" };
+        private static readonly HashSet<string> Ignored = new(StringComparer.Ordinal) { "_Root", "_Parent" };
 
         protected override IList<JsonProperty> CreateProperties(Type type, MemberSerialization memberSerialization)
         {
             var props = base.CreateProperties(type, memberSerialization);
 
-            // Remove any property whose *JSON name* matches (respects [JsonProperty("...")])
+            // Remove any property whose JSON name matches (respects [JsonProperty("...")])
             for (int i = props.Count - 1; i >= 0; i--)
             {
                 if (Ignored.Contains(props[i].PropertyName))

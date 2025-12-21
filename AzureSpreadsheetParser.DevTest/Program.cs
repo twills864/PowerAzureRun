@@ -9,11 +9,33 @@ internal class Program
     {
         using var _ = Jello.World();
 
+        var suites = FakeTestSuite();
         //TestPortalString();
         //TestConfig();
         //TestBold();
-        var suites = FakeTestSuite();
-        TestUnderline();
+        //TestUnderline();
+        TestStringExtensions();
+    }
+
+    static void TestStringExtensions()
+    {
+        string root = "ABC:DEF:GHI";
+
+        var _test = new object[]
+        {
+            root.SubstringBefore(":"),
+            root.SubstringBeforeLast(":"),
+            root.IndexAfter(":"),
+            root.IndexAfterLast(":"),
+            root.SubstringAfter(":"),
+            root.SubstringAfterLast(":"),
+            root.SubstringBetween(":", ":"),
+            root.SubstringBetween("Asdfasdfasd", "asdfasdfsadf"),
+            "path/To/File.txt".SubstringAfterLast("/", StringComparison.OrdinalIgnoreCase), //"File.txt"
+            "Hello[WORLD]Bye".SubstringBetween("[", "]", StringComparison.OrdinalIgnoreCase), // "WORLD"
+        };
+
+        "Optional Breakpoint Here".StartsWith("");
     }
 
     static void TestUnderline()
@@ -21,7 +43,6 @@ internal class Program
         const string Input = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !!!";
         string display = $"{Input}\r\n{Input.Underline()}";
 
-#if DEBUG
         var _test = new object[]
         {
             "abc".Bold().Underline(),
@@ -30,8 +51,6 @@ internal class Program
             "abc".Underline(),
         };
 
-        System.Diagnostics.Debugger.Break();
-#endif
         "Optional Breakpoint Here".StartsWith("");
     }
 

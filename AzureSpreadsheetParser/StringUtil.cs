@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
 using System.Text;
 
 namespace AzureSpreadsheetParser;
@@ -69,26 +70,87 @@ public static class StringUtil
         while (enumerator.MoveNext())
         {
             string element = enumerator.GetTextElement();
-
-            if (string.IsNullOrWhiteSpace(element)
-                || element.Length > 1)
-            {
-                sb.Append(element);
-                continue;
-            }
-            //else if (element.Length > 1)
-            //{
-            //    sb.Append(element);
-            //    //sb.Append('\u00A0'); // nbsp
-            //    //sb.Append(CombiningDoubleMacron);
-            //    continue;
-            //}
-
             sb.Append(element);
-            sb.Append(CombiningDoubleMacron);
+
+            if (!string.IsNullOrWhiteSpace(element))
+                sb.Append(CombiningDoubleMacron);
         }
 
         string ret = sb.ToString();
         return ret;
     }
+
+
+    #region Substring extensions
+    public static string SubstringBefore(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(input);
+        ArgumentException.ThrowIfNullOrEmpty(value);
+
+        int index = input.IndexOf(value, comparisonType);
+        return index < 0 ? input : input.Substring(0, index);
+    }
+
+    public static string SubstringBeforeLast(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(input);
+        ArgumentException.ThrowIfNullOrEmpty(value);
+
+        int index = input.LastIndexOf(value, comparisonType);
+        return index < 0 ? input : input.Substring(0, index);
+    }
+
+    public static int IndexAfter(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(input);
+        ArgumentException.ThrowIfNullOrEmpty(value);
+
+        int index = input.IndexOf(value, comparisonType);
+        return index < 0 ? -1 : index + value.Length;
+    }
+
+    public static int IndexAfterLast(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(input);
+        ArgumentException.ThrowIfNullOrEmpty(value);
+
+        int index = input.LastIndexOf(value, comparisonType);
+        return index < 0 ? -1 : index + value.Length;
+    }
+
+    public static string SubstringAfter(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(input);
+        ArgumentException.ThrowIfNullOrEmpty(value);
+
+        int index = input.IndexAfter(value, comparisonType);
+        return index < 0 ? input : input.Substring(index);
+    }
+
+    public static string SubstringAfterLast(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(input);
+        ArgumentException.ThrowIfNullOrEmpty(value);
+
+        int index = input.IndexAfterLast(value, comparisonType);
+        return index < 0 ? input : input.Substring(index);
+    }
+
+    public static string SubstringBetween(this string input, string startString, string endString, StringComparison comparisonType = StringComparison.CurrentCulture)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(input);
+        ArgumentException.ThrowIfNullOrEmpty(startString);
+        ArgumentException.ThrowIfNullOrEmpty(endString);
+
+        int start = input.IndexAfter(startString, comparisonType);
+        if (start < 0)
+            start = 0;
+
+        int end = input.IndexOf(endString, start, comparisonType);
+        if (end < 0)
+            end = input.Length;
+
+        return input[start..end];
+    }
+    #endregion
 }
