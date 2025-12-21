@@ -59,7 +59,18 @@ public class PortalEnvironmentSuite
         }
         private string GetDebuggerDisplay()
         {
-            string name = Api.ResourceName.Replace("-api", $" - api,web,handlers,fmp,functions".Bold());
+            var notNull = new (PortalString portal, string name)[]
+                {
+                    (Api, "Api"),
+                    (Web, "Web"),
+                    (Handlers, "Handlers"),
+                    (FailedMessageHandlers, "FMP"),
+                    (Functions, "Functions"),
+                }
+                .Where(tuple => tuple.portal != null)
+                .Select(tuple => tuple.name.Bold());
+            string apps = notNull.Any() ? string.Join("/", notNull) : "<None>".Italic();
+            string name = Api.ResourceName.Replace("-api", $" - {apps}".Bold());
             return $"{{{name}}}";
         }
     }

@@ -32,7 +32,7 @@ public class PortalSuite
         var notNull = new PortalEnvironmentSuite[] { Dev, QA, UT, Prod }
                         .Where(x => x is not null)
                         .Select(x => x.EnvironmentName.Bold());
-        string envs = notNull.Any() ? string.Join("/", notNull) : "<None>";
+        string envs = notNull.Any() ? string.Join("/", notNull) : "<None>".Italic();
         return $"{{{_Root.ToolName} - {envs}}}";
     }
 }

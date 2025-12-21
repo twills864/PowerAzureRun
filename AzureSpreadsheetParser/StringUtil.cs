@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 
 namespace AzureSpreadsheetParser;
 
@@ -51,5 +52,43 @@ public static class StringUtil
 
         string converted = sb.ToString();
         return converted;
+    }
+
+    public static string Underline(this string text)
+    {
+        if (text is null)
+            return null;
+
+        const string CombiningLowLine = "\u0332"; // U+0332  ̲
+        const string CombiningDoubleLowLine = "\u0333"; // U+0333  ̳  COMBINING DOUBLE LOW LINE
+        const string CombiningDoubleMacron = "\u035F"; // U+035F  ͟  COMBINING DOUBLE MACRON BELOW
+
+        var sb = new StringBuilder(text.Length * 2);
+        var enumerator = StringInfo.GetTextElementEnumerator(text);
+
+        while (enumerator.MoveNext())
+        {
+            string element = enumerator.GetTextElement();
+
+            if (string.IsNullOrWhiteSpace(element)
+                || element.Length > 1)
+            {
+                sb.Append(element);
+                continue;
+            }
+            //else if (element.Length > 1)
+            //{
+            //    sb.Append(element);
+            //    //sb.Append('\u00A0'); // nbsp
+            //    //sb.Append(CombiningDoubleMacron);
+            //    continue;
+            //}
+
+            sb.Append(element);
+            sb.Append(CombiningDoubleMacron);
+        }
+
+        string ret = sb.ToString();
+        return ret;
     }
 }

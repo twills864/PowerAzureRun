@@ -13,6 +13,26 @@ internal class Program
         //TestConfig();
         //TestBold();
         var suites = FakeTestSuite();
+        TestUnderline();
+    }
+
+    static void TestUnderline()
+    {
+        const string Input = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !!!";
+        string display = $"{Input}\r\n{Input.Underline()}";
+
+#if DEBUG
+        var _test = new object[]
+        {
+            "abc".Bold().Underline(),
+            "abc",
+            "abc".Bold(),
+            "abc".Underline(),
+        };
+
+        System.Diagnostics.Debugger.Break();
+#endif
+        "Optional Breakpoint Here".StartsWith("");
     }
 
 
