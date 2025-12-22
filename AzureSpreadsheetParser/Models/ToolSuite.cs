@@ -1,6 +1,5 @@
 ﻿using AzureSpreadsheetParser.Spreadsheet;
 using System.Diagnostics;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace AzureSpreadsheetParser.Models;
 

@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net9.0-windows</TargetFramework>
+        <useWPF>true</useWPF>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AssemblyName>Community.PowerToys.Run.Plugin.PowerAzureRun</AssemblyName>
+        <RootNamespace>Community.PowerToys.Run.Plugin.PowerAzureRun</RootNamespace>
+        <PluginJson>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/plugin.json'))</PluginJson>
+        <Version>$([System.Text.RegularExpressions.Regex]::Match($(PluginJson), '"Version": "(\S+)"').Groups[1].Value)</Version>
+        <Platforms>x64;ARM64</Platforms>
+        <Title>PowerToys Run PowerAzureRun</Title>
+        <Product>PowerToys Run PowerAzureRun Plugin</Product>
+        <Authors></Authors>
+        <RepositoryUrl></RepositoryUrl>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)'=='Debug'">
+        <DebugSymbols>true</DebugSymbols>
+        <DefineConstants>DEBUG;TRACE</DefineConstants>
+        <DebugType>full</DebugType>
+        <Optimize>false</Optimize>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)'=='Release'">
+        <DefineConstants>TRACE</DefineConstants>
+        <Optimize>true</Optimize>
+        <DebugType>pdbonly</DebugType>
+    </PropertyGroup>
+
+	<PropertyGroup Condition="'$(DesignTimeBuild)' != 'true'">
+		<DefineConstants>$(DefineConstants);BUILDING</DefineConstants>
+	</PropertyGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Update="Properties\Resources.resx">
+            <Generator>ResXFileCodeGenerator</Generator>
+            <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+        <Compile Update="Properties\Resources.Designer.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>Resources.resx</DependentUpon>
+        </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="plugin.json">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+		<None Include="DynamicPlugin.props">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+        <None Update="Images\*.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="*" />
+    </ItemGroup>
+
+	<Target Name="PostBuild_CopyToPowerToys" AfterTargets="Build">
+		<PropertyGroup>
+			<DebugPs1>$(MSBuildProjectDirectory)\debug.ps1</DebugPs1>
+
+			<!-- Prefer PowerShell 7 if installed; fallback to Windows PowerShell -->
+			<PowerShellExe Condition="'$(PowerShellExe)'=='' and Exists('$(ProgramFiles)\PowerShell\7\pwsh.exe')">$(ProgramFiles)\PowerShell\7\pwsh.exe</PowerShellExe>
+			<PowerShellExe Condition="'$(PowerShellExe)'==''">powershell.exe</PowerShellExe>
+		</PropertyGroup>
+
+		<Message Importance="high" Text="Running debug script: $(DebugPs1) via $(PowerShellExe)" />
+		<Exec Command="&quot;$(PowerShellExe)&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;$(DebugPs1)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="false" />
+	</Target>
+</Project>

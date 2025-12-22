@@ -1,0 +1,15 @@
+{
+	"ID": "5299254135794c3b9974f835f86a50ac",
+	"ActionKeyword": "a",
+	"Disabled": false,
+	"IsGlobal": false,
+	"Name": "PowerAzureRun",
+	"Author": "Thomas TJ Wills",
+	"Version": "0.0.1",
+	"Language": "csharp",
+	"Website": "",
+	"ExecuteFileName": "Community.PowerToys.Run.Plugin.PowerAzureRun.dll",
+	"IcoPathDark": "Images\\PowerAzureRun.dark.png",
+	"IcoPathLight": "Images\\PowerAzureRun.light.png",
+	"DynamicLoading": true
+}
