@@ -37,7 +37,9 @@ powershell {
 				"Community.PowerToys.Run.Plugin.$safeProjectName.dll",
 				'plugin.json',
 				'Images'
+				"$safeProjectName.Shared.dll"
 			)
+			Write-Host "TODO: DynamicPlugin.props might not be working as intended. I don't believe I should have to manually copy `"$safeProjectName.Shared.dll`" over" -ForegroundColor Yellow
 
 			Write-Host "Deploying from: $debug" -ForegroundColor Yellow
 			Set-Location $debug

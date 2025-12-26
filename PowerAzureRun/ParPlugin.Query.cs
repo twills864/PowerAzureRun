@@ -109,6 +109,25 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
 
             results.Add(infoResult);
 
+            results.Add(new Result
+            {
+                Title = $"Highlight: ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                SubTitle = "___DEF___JKL___PQR___VWX__",
+            }.FillBoilerplate().HighlightTitle("DEF", "JKL", "PQR", "VWX", "Not in :)"));
+
+            results.Add(new Result
+            {
+                Title = $"Highlight: ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                SubTitle = "ABC___GHI___MNO___STU__YZ",
+            }.FillBoilerplate()
+            .HighlightTitle("ABC")
+            .HighlightTitle("GHI")
+            .HighlightTitle("MNO")
+            .HighlightTitle("STU")
+            .HighlightTitle("YZ")
+            .HighlightTitle("Not in :)")
+            );
+
             // empty query
             if (query.IsNullOrEmpty())
             {

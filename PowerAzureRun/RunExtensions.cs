@@ -1,4 +1,5 @@
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
+using PowerAzureRun.Shared.Extensions;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -71,6 +72,61 @@ internal static class RunExtensions
     }
 
     public static bool IsNullOrEmpty(this Query query) => query is null || string.IsNullOrEmpty(query.Search);
+
+    #region Highlight Title
+    public static Result HighlightTitle(this Result result, string textToHighlight)
+    {
+        if (string.IsNullOrWhiteSpace(textToHighlight))
+            return result;
+
+        var toAdd = GetSubstringRange(result.Title, textToHighlight);
+        if (!toAdd.Any())
+            return result;
+
+        return AddNewTitleHighlight(result, toAdd);
+    }
+
+    public static Result HighlightTitle(this Result result, params string[] textToHighlight)
+    {
+        var ranges = textToHighlight
+            .Select(text => GetSubstringRange(result.Title, text).ToDbList())
+            .ToDbList();
+
+        var toAdd = ranges.SelectMany(r => r).Distinct().ToDbList();
+
+        return AddNewTitleHighlight(result, toAdd);
+    }
+
+
+    private static IEnumerable<int> GetSubstringRange(string title, string substring)
+    {
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(substring))
+            return Enumerable.Empty<int>();
+
+        int index = title.IndexOf(substring, StringComparison.OrdinalIgnoreCase);
+        if (index == -1)
+            return Enumerable.Empty<int>();
+
+         return Enumerable.Range(index, substring.Length);
+    }
+
+    private static Result AddNewTitleHighlight(Result result, IEnumerable<int> toAdd)
+    {
+        if (result.TitleHighlightData is null)
+        {
+            result.TitleHighlightData = toAdd.ToList();
+            return result;
+        }
+
+        foreach (int add in toAdd)
+        {
+            if (!result.TitleHighlightData.Contains(add))
+                result.TitleHighlightData.Add(add);
+        }
+
+        return result;
+    }
+    #endregion Highlight Title
 }
 
 
