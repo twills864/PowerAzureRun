@@ -11,12 +11,13 @@ internal class Program
         using var _ = Jello.World();
 
         var suites = FakeTestSuite();
-        PrintSuitesForSpreadsheet(suites);
+        //PrintSuitesForSpreadsheet(suites);
         //TestPortalString();
         //TestConfig();
         //TestBold();
         //TestUnderline();
-        TestStringExtensions();
+        //TestStringExtensions();
+        AutoCompleteTesting.TestAutoComplete(suites);
     }
 
     static void TestStringExtensions()
