@@ -1,5 +1,6 @@
 ﻿using AzureSpreadsheetParser.Models;
 using PowerAzureRun.Shared.Util;
+using System.Text;
 
 namespace AzureSpreadsheetParser.DevTest;
 
@@ -10,6 +11,7 @@ internal class Program
         using var _ = Jello.World();
 
         var suites = FakeTestSuite();
+        PrintSuitesForSpreadsheet(suites);
         //TestPortalString();
         //TestConfig();
         //TestBold();
@@ -57,7 +59,7 @@ internal class Program
 
     static List<ToolSuite> FakeTestSuite()
     {
-        string[] fakeTools = ["BackScratcher", "HackerHacker", "CatRemover", "ShakeZuler", "MicRuler", "OldSchooler"];
+        string[] fakeTools = ["Back Scratcher", "Hacker Hacker", "Cat Remover", "Shake Zuler", "Mic Ruler", "Old Schooler"];
         string Env = "Dev";
         string env = Env.ToLower(); ;
 
@@ -66,16 +68,56 @@ internal class Program
         var serialized = DbStringUtil.SetClipboard(suites);
         Console.WriteLine(serialized);
 
-        var test = suites[0].Portal.Dev.SqlDatabase;
+        //var test = suites[0].Portal.Dev.SqlDatabase;
 
         return suites;
+    }
+
+    static void PrintSuitesForSpreadsheet(List<ToolSuite> suites)
+    {
+        static string?[] appendTo(ToolSuite t, Func<PortalSuite, PortalEnvironmentSuite?> env)
+        {
+            var e = env(t.Portal);
+            return [
+                t.ToolName, t.Folder, t.Solution,
+                t.DevOps.RepoName, t.DevOps.Pipeline, t.DevOps.Release,
+                e?.KeyVault, e?.AppInsights,
+                e?.Apps.Api, e?.Apps.Web, e?.Apps.Handlers, e?.Apps.FailedMessageHandlers, e?.Apps.Functions,
+                e?.SqlServer, e?.SqlDatabase, e?.Storage
+            ];
+        }
+
+        Func<PortalSuite, PortalEnvironmentSuite?>[] envFuncs = [
+            p => p.Dev,
+            p => p.QA,
+            p => p.UT,
+            p => p.Prod
+        ];
+
+        foreach (var envFunc in envFuncs)
+        {
+            var sb = new StringBuilder();
+
+            foreach (var suite in suites)
+            {
+                foreach (var item in appendTo(suite, envFunc))
+                    sb.Append(item ?? "").Append('\t');
+
+                sb.Length -= 1; // Trim \t
+                sb.AppendLine();
+            }
+
+            string copy = sb.ToString().TrimEnd('\t');
+            DbStringUtil.SetClipboard(copy);
+            System.Diagnostics.Debugger.Break();
+        }
     }
 
     static List<ToolSuite> FakeTestSuite_Manual()
     {
         string[] fakeTools = ["BackScratcher", "HackerHacker", "CatRemover", "ShakeZuler", "MicRuler", "OldSchooler"];
         string Env = "Dev";
-        string env = Env.ToLower(); ;
+        string env = Env.ToLower();
 
         var suites = new List<ToolSuite>(fakeTools.Length);
 

@@ -12,13 +12,14 @@ internal static class Fake
         return (mytool, my_tool);
     }
 
-    public static ToolSuite ToolSuite(string MyTool)
+    public static ToolSuite ToolSuite(string toolName)
     {
+        string MyTool = toolName.Replace(" ", "");
         (string mytool, string my_tool) = GetToolNames(MyTool);
 
         ToolSuite suite = new ToolSuite()
         {
-            ToolName = MyTool,
+            ToolName = toolName,
 
             Folder = $"C:/Users/me/source/repos/{MyTool}/MyOrg.{MyTool}",
             Solution = $"C:/Users/me/source/repos/{MyTool}/MyOrg.{MyTool}/{MyTool}.sln",

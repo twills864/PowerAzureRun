@@ -10,7 +10,7 @@ public class PortalString
     /// <summary>
     /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets</code></example>
     /// </summary>
-    public string Url { get; }
+    public string? Url { get; }
 
     /// <summary><example><code>
     ///  [0] = https:
@@ -29,17 +29,19 @@ public class PortalString
     /// </code></example></summary>
     private string[] UrlSplit { get; }
 
-    public PortalString(string url)
+
+    private static readonly string[] NullSplit = Enumerable.Repeat<string>(null!, 13).ToArray();
+    public PortalString(string? url)
     {
         Url = url;
-        UrlSplit = url.Split("/", StringSplitOptions.RemoveEmptyEntries);
+        UrlSplit = (url is null) ? NullSplit : url.Split("/", StringSplitOptions.RemoveEmptyEntries);
     }
 
 
     /// <summary>
     /// <example><code>@myorg.onmicrosoft.com</code></example>
     /// </summary>
-    public string Tenant => UrlSplit[2].Replace("#", "");
+    public string Tenant => UrlSplit[2]?.Replace("#", "");
 
     /// <summary>
     /// <example><code>ffffffff-ffff-ffff-ffff-ffffffffffff</code></example>
@@ -72,14 +74,14 @@ public class PortalString
     /// </summary>
     public string? NavigateTo => UrlSplit.Length >= 13 ? UrlSplit[12] : null;
 
-    public static implicit operator PortalString(string s) => new(s);
-    public static implicit operator string(PortalString portal) => portal.Url;
-    public override string ToString() => Url;
+    public static implicit operator PortalString?(string? s) => s is null ? null : new(s);
+    public static implicit operator string?(PortalString? portal) => portal?.Url;
+    public override string? ToString() => Url;
 
     #region Debugger Display
-    private string GetDebuggerDisplay()
+    private string? GetDebuggerDisplay()
     {
-        return $"🔗{ResourceName.Italic()}";
+        return $"🔗{(ResourceName ?? "<null>").Italic()}";
     }
     private class PortalStringDebuggerView
     {
@@ -103,16 +105,19 @@ public class PortalString
 
     #region FriendlyName
     // TODO: Improve this algorithm
-    public string FriendlyName
+    public string? FriendlyName
     {
         get
         {
+            if (ResourceTypeName is null)
+                return null;
+
             if (NamesMap.TryGetValue(ResourceTypeName, out string? friendlyName))
                 return friendlyName;
 
             var first = NamesMap.FirstOrDefault(kvp => kvp.Key.StartsWith(ResourceTypeName));
 
-            return ((first.Value != null) ? first.Value : $"<{ResourceTypeName}>");
+            return first.Value ?? $"<{ResourceTypeName}>";
         }
     }
 

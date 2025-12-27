@@ -28,9 +28,17 @@ public class PortalSuite
         Prod?.FillRoot(root, this);
     }
 
+    public IEnumerable<PortalEnvironmentSuite?> AllEnvironmentSuites()
+    {
+        yield return Dev;
+        yield return QA;
+        yield return UT;
+        yield return Prod;
+    }
+
     private string GetDebuggerDisplay()
     {
-        var notNull = new PortalEnvironmentSuite?[] { Dev, QA, UT, Prod }
+        var notNull = AllEnvironmentSuites()
                         .Where(x => x is not null)
                         .Select(x => x!.EnvironmentName.Bold());
         string envs = notNull.Any() ? string.Join("/", notNull) : "<None>".Italic();
