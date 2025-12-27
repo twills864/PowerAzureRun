@@ -1,4 +1,5 @@
 ﻿using AzureSpreadsheetParser.Models;
+using AzureSpreadsheetParser.Spreadsheet;
 using PowerAzureRun.Shared.Util;
 using System.Text;
 
@@ -10,14 +11,22 @@ internal class Program
     {
         using var _ = Jello.World();
 
-        var suites = FakeTestSuite();
+        //var suites = FakeTestSuite();
         //PrintSuitesForSpreadsheet(suites);
         //TestPortalString();
         //TestConfig();
         //TestBold();
         //TestUnderline();
         //TestStringExtensions();
-        AutoCompleteTesting.TestAutoComplete(suites);
+        //AutoCompleteTesting.TestAutoComplete(suites);
+        TestSpreadsheetParsing();
+    }
+
+    static void TestSpreadsheetParsing()
+    {
+        var sheet = AzureSpreadsheet.Instance;
+        var suites = sheet.ToToolSuites();
+        "Optional Breakpoint Here".StartsWith("");
     }
 
     static void TestStringExtensions()

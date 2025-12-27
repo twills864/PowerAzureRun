@@ -21,7 +21,7 @@ public class PortalEnvironmentSuite
     /// </summary>
     public PortalString? AppInsights { get; set; }
 
-    public AppSuite Apps { get; set; }
+    public AppSuite Apps { get; set; } = new();
 
     [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
     public class AppSuite

@@ -26,7 +26,7 @@ public class ToolSuite
     public DevOpsSuite DevOps { get; set; }
     public PortalSuite Portal { get; set; }
 
-    public ToolSuite() { }
+    public ToolSuite(){ }
     public ToolSuite(EnvironmentRow row)
     {
         Folder = row.Folder;
@@ -43,27 +43,6 @@ public class ToolSuite
         Portal = new PortalSuite()
         {
             ToolName = row.Tool,
-
-            Dev = new PortalEnvironmentSuite()
-            {
-                EnvironmentName = "Dev",
-
-                KeyVault = row.KeyVault,
-                AppInsights = row.AppInsights,
-
-                Apps = new PortalEnvironmentSuite.AppSuite()
-                {
-                    Api = row.ApiAppService,
-                    Web = row.WebAppService,
-                    Handlers = row.HandlersAppService,
-                    FailedMessageHandlers = row.FailedMessageHandlersAppService,
-                    Functions = row.FunctionApp,
-                },
-
-                SqlServer = row.SqlServer,
-                SqlDatabase = row.SqlDatabase,
-                Storage = row.Storage,
-            }
         };
     }
 
