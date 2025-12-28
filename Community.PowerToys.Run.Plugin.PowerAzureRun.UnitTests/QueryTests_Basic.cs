@@ -11,11 +11,11 @@ public class QueryTests_Basic
     public static void ClassInit(TestContext testContext)
     {
         // This method is called once for the test class, before any tests of the class are run.
-        AutypoComplete_Top100 = AsyncUtil.RunSynchronously(async () => await AutypoFactory.CreateCompleteAsync(config => config
+        AutypoComplete_Top100 = AutypoUtil.CreateCompleteSynchronously(config => config
            .WithDataSource(Top100MostCommonWordsAlphabetized)
            .WithEagerLoading()
            .WithIndex(s => s, index => index.AddMinimumLengthQueryFilter(1))
-       ));
+       );
     }
 
     [TestInitialize]
@@ -30,29 +30,39 @@ public class QueryTests_Basic
         var a = AutypoComplete_Top100.Complete("a").ToList();
         Assert.IsTrue(a.Count == 10);
         Assert.IsTrue(a[0] == "a");
-        Assert.IsTrue(a.Contains("about"));
-        Assert.IsTrue(a.Contains("after"));
-        Assert.IsTrue(a.Contains("all"));
-        Assert.IsTrue(a.Contains("also"));
-        Assert.IsTrue(a.Contains("an"));
-        Assert.IsTrue(a.Contains("and"));
-        Assert.IsTrue(a.Contains("any"));
-        Assert.IsTrue(a.Contains("as"));
-        Assert.IsTrue(a.Contains("at"));
+        CollectionAssert.AreEquivalent(
+            new List<string>
+            {
+                "a",
+                "about",
+                "after",
+                "all",
+                "also",
+                "an",
+                "and",
+                "any",
+                "as",
+                "at",
+            }, a);
+
 
 
         var th = AutypoComplete_Top100.Complete("th").ToList();
         Assert.IsTrue(th.Count == 10);
-        Assert.IsTrue(th.Contains("than"));
-        Assert.IsTrue(th.Contains("that"));
-        Assert.IsTrue(th.Contains("the"));
-        Assert.IsTrue(th.Contains("them"));
-        Assert.IsTrue(th.Contains("then"));
-        Assert.IsTrue(th.Contains("there"));
-        Assert.IsTrue(th.Contains("these"));
-        Assert.IsTrue(th.Contains("they"));
-        Assert.IsTrue(th.Contains("think"));
-        Assert.IsTrue(th.Contains("this"));
+        CollectionAssert.AreEquivalent(
+            new List<string>
+            {
+                "that",
+                "than",
+                "the",
+                "them",
+                "then",
+                "there",
+                "these",
+                "they",
+                "think",
+                "this"
+            }, th);
 
         Assert.IsFalse(th.Contains("their"), "Expected `th` to not contain \"their\", due to the returned results' max length of 10.");
 
@@ -67,10 +77,11 @@ public class QueryTests_Basic
     [TestMethod]
     public void TestMaxLength()
     {
-        var aaautocomplete = AsyncUtil.RunSynchronously(async () => await AutypoFactory.CreateCompleteAsync(config => config
+        var aaautocomplete = AutypoUtil.CreateCompleteSynchronously(config => config
            .WithDataSource(Enumerable.Range((int)'a', 'z' - 'a').Select(x => $"a{(char)x}"))
            .WithEagerLoading()
-           .WithIndex(s => s, index => index.AddMinimumLengthQueryFilter(1))));
+           .WithIndex(s => s, index => index.AddMinimumLengthQueryFilter(1))
+        );
 
         var a = aaautocomplete.Complete("a").ToList();
         Assert.IsTrue(a.Count == 10);

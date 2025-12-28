@@ -17,7 +17,7 @@ internal class Program
 
 
 
-    static List<ToolSuite> FakeTestSuite()
+    public static List<ToolSuite> FakeTestSuite(bool setClipboard = true)
     {
         string[] fakeTools = ["Back Scratcher", "Hacker Hacker", "Cat Remover", "Shake Zuler", "Mic Ruler", "Old Schooler"];
         string Env = "Dev";
@@ -25,8 +25,11 @@ internal class Program
 
         var suites = fakeTools.Select(Fake.ToolSuite).ToList();
 
-        var serialized = DbStringUtil.SetClipboard(suites);
-        Console.WriteLine(serialized);
+        if (setClipboard)
+        {
+            var serialized = DbStringUtil.SetClipboard(suites);
+            Console.WriteLine(serialized);
+        }
 
         //var test = suites[0].Portal.Dev.SqlDatabase;
 

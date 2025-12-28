@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <TargetFramework>net9.0-windows</TargetFramework>
         <useWPF>true</useWPF>
@@ -57,10 +57,12 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="*" />
+        <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="*" />
+        <PackageReference Include="ClosedXML" Version="0.105.0" />
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\AzureSpreadsheetParser\AzureSpreadsheetParser.csproj" />
       <ProjectReference Include="..\PowerAzureRun.Shared\PowerAzureRun.Shared.csproj" />
     </ItemGroup>
 

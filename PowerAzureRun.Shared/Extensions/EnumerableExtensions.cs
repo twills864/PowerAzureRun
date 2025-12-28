@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace PowerAzureRun.Shared.Extensions;
+﻿namespace PowerAzureRun.Shared.Extensions;
 
 public static class EnumerableExtensions
 {

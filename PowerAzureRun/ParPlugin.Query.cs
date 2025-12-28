@@ -1,5 +1,6 @@
-#define DEBUGRESULTS
+//#define DEBUGRESULTS
 
+using PowerAzureRun.Shared.Extensions;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Windows;
@@ -40,20 +41,33 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
 
         private void LoadInstantResults(List<Result> results, Query query)
         {
-            results.Add(new Result
+            if (query.ActionKeyword == ParPlugin.PluginMetadataActionKeyword && string.IsNullOrEmpty(query.Search))
             {
-                Title = $"Coming soon! :) {this.Name}",
-                SubTitle = "SubTitle",
-                QueryTextDisplay = "QueryTextDisplay",
-                ToolTipData = new ToolTipData("ToolTipData.Title", "ToolTipData.Text"),
-
-                Action = (ActionContext _context) =>
+                results.Add(new Result
                 {
-                    MessageBox.Show($"Hello, world :)\r\n\r\n{Serialize(_context.SpecialKeyState)}");
-                    bool closeOnSelect = true;
-                    return closeOnSelect;
-                },
-            }.FillBoilerplate().HighlightTitle("soon"));
+                    Title = ParPlugin.PluginMetadata.Name,
+                    SubTitle = $"EX: dev qa keyvault api MyApp",
+                    QueryTextDisplay = "dev",
+
+                    ToolTipData = new ToolTipData("PowerAzureRun", "Type to get Azure-related suggestions."),
+
+                    Action = c => false,
+                }.FillBoilerplate());
+
+                return;
+            }
+
+            var found = AutoComplete.Complete(query);
+
+            foreach (string search in found)
+            {
+                string title = query.ToTitle(search);
+                results.Add(new Result
+                {
+                    Title = title,
+                    QueryTextDisplay = title,
+                }.FillBoilerplate().HighlightTitle_Last(search));
+            }
         }
 
         [Obsolete("Attempting to remove IDelayedExecutionPlugin")]

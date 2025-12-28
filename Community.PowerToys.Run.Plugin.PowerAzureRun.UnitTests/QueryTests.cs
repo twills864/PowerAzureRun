@@ -13,11 +13,11 @@ public class QueryTests
     {
         // This method is called once for the test class, before any tests of the class are run.
         Plugin = new ParPlugin();
-        AutypoComplete_Top100 = AsyncUtil.RunSynchronously(async () => await AutypoFactory.CreateCompleteAsync(config => config
+        AutypoComplete_Top100 = AutypoUtil.CreateCompleteSynchronously(config => config
            .WithDataSource(Top100MostCommonWordsAlphabetized)
            .WithEagerLoading()
            .WithIndex(s => s, index => index.AddMinimumLengthQueryFilter(1))
-       ));
+       );
     }
 
     [TestInitialize]

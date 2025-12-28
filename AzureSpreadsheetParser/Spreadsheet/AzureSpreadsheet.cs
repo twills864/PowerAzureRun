@@ -20,14 +20,30 @@ public class AzureSpreadsheet
 
     private const string FileName = "Config.xlsx";
 
-    public static AzureSpreadsheet Instance => _instance.Value;
+    public static AzureSpreadsheet Instance
+    {
+        get
+        {
+            try { return _instance.Value; }
+            catch (Exception ex)
+            {
+                var temp = System.IO.Path.GetTempFileName();
+                File.WriteAllText(temp, ex.Message);
+                System.Diagnostics.Process.Start(@"C:\Program Files (x86)\Notepad++\notepad++.exe", temp);
+                Thread.Sleep(5000);
+                File.Delete(temp);
+                throw;
+            }
+        }
+    }
     private static Lazy<AzureSpreadsheet> _instance = new(Load);
 
     private static AzureSpreadsheet Load()
     {
         string? path = null;
 
-        DirectoryInfo dir = new(Directory.GetCurrentDirectory());
+        string currentDirPath = GetConfigDirPath();
+        DirectoryInfo dir = new(currentDirPath);
 
         do
         {
@@ -37,9 +53,18 @@ public class AzureSpreadsheet
         while (path == null && dir != null && dir.Exists);
 
         if (path == null)
-            throw new FileNotFoundException($"Failed to load {FileName}");
+            throw new FileNotFoundException($"Failed to load {FileName}.\r\n Current directory: {Directory.GetCurrentDirectory()}\r\nSearched directory: {currentDirPath}");
 
         return Parse(path);
+    }
+
+    private static string GetConfigDirPath()
+    {
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string currentDirPath = Directory.GetCurrentDirectory();
+        if (currentDirPath.StartsWith(localAppData))
+            currentDirPath = $@"{localAppData}\Microsoft\PowerToys\PowerToys Run\Plugins\PowerAzureRun";
+        return currentDirPath;
     }
 
     private static AzureSpreadsheet Parse(string path)

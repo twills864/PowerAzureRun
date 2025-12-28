@@ -2,7 +2,7 @@
 
 namespace AzureSpreadsheetParser.DevTest;
 
-internal static class Fake
+public static class Fake
 {
     private static (string mytool, string my_tool) GetToolNames(string toolName)
     {

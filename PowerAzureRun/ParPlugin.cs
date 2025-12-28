@@ -1,3 +1,4 @@
+using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Properties;
 using ManagedCommon;
 using Microsoft.PowerToys.Settings.UI.Library;
@@ -14,6 +15,7 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
     public partial class ParPlugin : IPlugin, IPluginI18n, IContextMenu, ISettingProvider, IReloadable, IDisposable //, IDelayedExecutionPlugin
     {
         public static ParPlugin Instance { get; private set; } = null!;
+        private static AutoCompleteHelper AutoComplete { get; set; } = null!;
 
         private const string MySetting = nameof(MySetting);
         private bool _MySetting; // current value of the setting
@@ -25,6 +27,7 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
         public ParPlugin()
         {
             Instance = this;
+            AutoComplete = AutoCompleteHelper.LoadFromSpreadsheet();
         }
 
         /// <summary>
@@ -44,6 +47,7 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
         //public static string PluginID => "52992541-3579-4c3b-9974-f835f86a50ac";
 
         public static PluginMetadata PluginMetadata => Instance._context.CurrentPluginMetadata;
+        public static string PluginMetadataActionKeyword => Instance._context?.CurrentPluginMetadata.ActionKeyword ?? ""; // Necessary for dev desting
 
         /// <summary>
         /// Additional options for the plugin.

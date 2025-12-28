@@ -35,6 +35,14 @@ powershell {
 			$files = @(
 				"Community.PowerToys.Run.Plugin.$safeProjectName.deps.json",
 				"Community.PowerToys.Run.Plugin.$safeProjectName.dll",
+				"../../../../../AzureSpreadsheetParser/bin/Debug/net9.0/AzureSpreadsheetParser.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/DocumentFormat.OpenXml.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/DocumentFormat.OpenXml.Framework.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/SixLabors.Fonts.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/ClosedXML.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/ClosedXML.Parser.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Autypo.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Levenshtypo.dll"
 				'plugin.json',
 				'Images'
 				"$safeProjectName.Shared.dll"
@@ -57,6 +65,7 @@ powershell {
 			if ($attempt -ge $maxRetries)
 			{
 				Write-Host "All retries exhausted." -ForegroundColor Red
+				Write-Host $_
 
 				$_filePath = Join-Path $dest $files[0]
 				$fileLocksmithExe = Join-Path $env:LOCALAPPDATA 'PowerToys\WinUI3Apps\PowerToys.FileLocksmithUI.exe'

@@ -12,11 +12,11 @@ internal static class AutoCompleteTesting
     {
         var words = GetAutucompleteSource(tools);
 
-        IAutypoComplete autypoComplete = AsyncUtil.RunSynchronously(async () => await AutypoFactory.CreateCompleteAsync(config => config
+        IAutypoComplete autypoComplete = AutypoUtil.CreateCompleteSynchronously(config => config
             .WithDataSource(words)
             .WithEagerLoading()
             .WithIndex(s => s, index => index.AddMinimumLengthQueryFilter(1))
-        ));
+        );
 
         while (true)
         {
@@ -52,6 +52,7 @@ internal static class AutoCompleteTesting
 
             "keyvault",
             "api",
+            "appinsights",
             "web",
             "handlers",
             "fmp",
