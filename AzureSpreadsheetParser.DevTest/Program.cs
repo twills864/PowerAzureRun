@@ -1,6 +1,4 @@
 ﻿using AzureSpreadsheetParser.Models;
-using AzureSpreadsheetParser.Spreadsheet;
-using PowerAzureRun.Shared.Util;
 using System.Text;
 
 namespace AzureSpreadsheetParser.DevTest;
@@ -13,58 +11,10 @@ internal class Program
 
         //var suites = FakeTestSuite();
         //PrintSuitesForSpreadsheet(suites);
-        //TestPortalString();
-        //TestConfig();
-        //TestBold();
-        //TestUnderline();
-        //TestStringExtensions();
         //AutoCompleteTesting.TestAutoComplete(suites);
-        TestSpreadsheetParsing();
     }
 
-    static void TestSpreadsheetParsing()
-    {
-        var sheet = AzureSpreadsheet.Instance;
-        var suites = sheet.ToToolSuites();
-        "Optional Breakpoint Here".StartsWith("");
-    }
 
-    static void TestStringExtensions()
-    {
-        string root = "ABC:DEF:GHI";
-
-        var _test = new object[]
-        {
-            root.SubstringBefore(":"),
-            root.SubstringBeforeLast(":"),
-            root.IndexAfter(":"),
-            root.IndexAfterLast(":"),
-            root.SubstringAfter(":"),
-            root.SubstringAfterLast(":"),
-            root.SubstringBetween(":", ":"),
-            root.SubstringBetween("Asdfasdfasd", "asdfasdfsadf"),
-            "path/To/File.txt".SubstringAfterLast("/", StringComparison.OrdinalIgnoreCase), //"File.txt"
-            "Hello[WORLD]Bye".SubstringBetween("[", "]", StringComparison.OrdinalIgnoreCase), // "WORLD"
-        };
-
-        "Optional Breakpoint Here".StartsWith("");
-    }
-
-    static void TestUnderline()
-    {
-        const string Input = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !!!";
-        string display = $"{Input}\r\n{Input.Underline()}";
-
-        var _test = new object[]
-        {
-            "abc".Bold().Underline(),
-            "abc",
-            "abc".Bold(),
-            "abc".Underline(),
-        };
-
-        "Optional Breakpoint Here".StartsWith("");
-    }
 
 
     static List<ToolSuite> FakeTestSuite()
@@ -187,26 +137,7 @@ internal class Program
         return suites;
     }
 
-    static void TestBold()
-    {
-        const string Input = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !!!";
 
-        string display = $"{Input}\r\n{Input.Bold()}\r\n{Input.Italic()}\r\n{Input.BoldItalic()}";
-        "Optional Breakpoint Here".StartsWith("");
-    }
-
-    static void TestConfig()
-    {
-        var s = Configuration.RepoOrganizationName;
-        var s2 = Configuration.RepoProjectName;
-        "Optional Breakpoint Here".StartsWith("");
-    }
-
-    static void TestPortalString()
-    {
-        var p = new PortalString("https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets");
-        var x = p.FriendlyName;
-    }
 }
 
 

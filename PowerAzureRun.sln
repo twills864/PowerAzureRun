@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowerAzureRun", "PowerAzure
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowerAzureRun.Shared", "PowerAzureRun.Shared\PowerAzureRun.Shared.csproj", "{F8CCBFF8-CE44-498A-A2FE-B05437A7C5D2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests", "Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests\Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests.csproj", "{95E29045-90CE-4276-93E6-7971117C0423}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +35,10 @@ Global
 		{F8CCBFF8-CE44-498A-A2FE-B05437A7C5D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F8CCBFF8-CE44-498A-A2FE-B05437A7C5D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F8CCBFF8-CE44-498A-A2FE-B05437A7C5D2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95E29045-90CE-4276-93E6-7971117C0423}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95E29045-90CE-4276-93E6-7971117C0423}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95E29045-90CE-4276-93E6-7971117C0423}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95E29045-90CE-4276-93E6-7971117C0423}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -31,7 +31,7 @@ internal static class AutoCompleteTesting
         }
     }
 
-    public static List<string> GetAutucompleteSource(List<ToolSuite> tools)
+    private static List<string> GetAutucompleteSource(List<ToolSuite> tools)
     {
         List<string> words =
         [
