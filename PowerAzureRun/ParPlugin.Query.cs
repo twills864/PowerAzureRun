@@ -1,12 +1,14 @@
-using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
+#define DEBUGRESULTS
+
+using System.Diagnostics;
 using System.Text.Json;
 using System.Windows;
-using Wox.Infrastructure.Storage;
+
 using Wox.Plugin;
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun
 {
-    public partial class ParPlugin : IPlugin, IContextMenu, IDelayedExecutionPlugin
+    public partial class ParPlugin : IPlugin, IContextMenu //, IDelayedExecutionPlugin
     {
         /// <summary>
         /// Return a filtered list, based on the given query.
@@ -26,6 +28,8 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
 
             var results = new List<Result>();
 
+            __LoadDebugResults(results, query, delayedExecution);
+
             LoadInstantResults(results, query);
 
             if (delayedExecution)
@@ -36,6 +40,53 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
 
         private void LoadInstantResults(List<Result> results, Query query)
         {
+            results.Add(new Result
+            {
+                Title = $"Coming soon! :) {this.Name}",
+                SubTitle = "SubTitle",
+                QueryTextDisplay = "QueryTextDisplay",
+                ToolTipData = new ToolTipData("ToolTipData.Title", "ToolTipData.Text"),
+
+                Action = (ActionContext _context) =>
+                {
+                    MessageBox.Show($"Hello, world :)\r\n\r\n{Serialize(_context.SpecialKeyState)}");
+                    bool closeOnSelect = true;
+                    return closeOnSelect;
+                },
+            }.FillBoilerplate().HighlightTitle("soon"));
+        }
+
+        [Obsolete("Attempting to remove IDelayedExecutionPlugin")]
+        private void LoadDelayedResults(List<Result> results, Query query)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Return a list context menu entries for a given <see cref="Wox.Plugin.Result"/> (shown at the right side of the result).
+        /// </summary>
+        /// <param name="selectedResult">The <see cref="Wox.Plugin.Result"/> for the list with context menu entries.</param>
+        /// <returns>A list context menu entries.</returns>
+        public List<ContextMenuResult>? LoadContextMenus(Result selectedResult)
+        {
+            var results = new List<ContextMenuResult>();
+
+            __LoadDebugContextMenus(results);
+
+            return results;
+        }
+
+        private string Serialize(object o) => JsonSerializer.Serialize(o, new JsonSerializerOptions { WriteIndented = true });
+
+
+        #region Debug
+
+        [Conditional("DEBUG")]
+        private void __LoadDebugResults(List<Result> results, Query query, bool delayedExecution)
+        {
+#if !DEBUGRESULTS
+            return;
+#endif
             results.Add(new Result
             {
                 Title = $"Instant! {this.Name}",
@@ -59,10 +110,11 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
                 Icon = RandomImageSourceFactory.CreateRandomAnimatedPixels,
             };
             results.Add(animatedResult_NoBoilerplate);
-        }
 
-        private void LoadDelayedResults(List<Result> results, Query query)
-        {
+            if (!delayedExecution)
+                return;
+
+
             results.Add(
                 new Result()
                 {
@@ -109,25 +161,6 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
 
             results.Add(infoResult);
 
-            results.Add(new Result
-            {
-                Title = $"Highlight: ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-                SubTitle = "___DEF___JKL___PQR___VWX__",
-            }.FillBoilerplate().HighlightTitle("DEF", "JKL", "PQR", "VWX", "Not in :)"));
-
-            results.Add(new Result
-            {
-                Title = $"Highlight: ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-                SubTitle = "ABC___GHI___MNO___STU__YZ",
-            }.FillBoilerplate()
-            .HighlightTitle("ABC")
-            .HighlightTitle("GHI")
-            .HighlightTitle("MNO")
-            .HighlightTitle("STU")
-            .HighlightTitle("YZ")
-            .HighlightTitle("Not in :)")
-            );
-
             // empty query
             if (query.IsNullOrEmpty())
             {
@@ -145,15 +178,13 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
             }
         }
 
-        /// <summary>
-        /// Return a list context menu entries for a given <see cref="Result"/> (shown at the right side of the result).
-        /// </summary>
-        /// <param name="selectedResult">The <see cref="Result"/> for the list with context menu entries.</param>
-        /// <returns>A list context menu entries.</returns>
-        public List<ContextMenuResult> LoadContextMenus(Result selectedResult)
+        [Conditional("DEBUG")]
+        private void __LoadDebugContextMenus(List<ContextMenuResult> selectedResults)
         {
-            return new List<ContextMenuResult>()
-            {
+#if !DEBUGRESULTS
+            return;
+#endif
+            selectedResults.AddRange(
                 new ContextMenuResult()
                 {
                     Title = "Happy",
@@ -176,9 +207,8 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
                         return true;
                     }
                 }
-            };
+            );
         }
-
-        private string Serialize(object o) => JsonSerializer.Serialize(o, new JsonSerializerOptions { WriteIndented = true });
+#endregion
     }
 }

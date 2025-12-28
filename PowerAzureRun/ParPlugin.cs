@@ -11,14 +11,15 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
     /// <para></para>
     /// Per the <see href="https://github.com/microsoft/PowerToys/blob/main/doc/devdocs/modules/launcher/new-plugin-checklist.md">New Plugin Checklist</see>, "Do not use plugin name or PowerToys as prefixes for entities inside of the plugin project".
     /// </summary>
-    public partial class ParPlugin : IPlugin, IPluginI18n, IContextMenu, ISettingProvider, IReloadable, IDisposable, IDelayedExecutionPlugin
+    public partial class ParPlugin : IPlugin, IPluginI18n, IContextMenu, ISettingProvider, IReloadable, IDisposable //, IDelayedExecutionPlugin
     {
-        public static ParPlugin Instance { get; private set; }
+        public static ParPlugin Instance { get; private set; } = null!;
+
         private const string MySetting = nameof(MySetting);
         private bool _MySetting; // current value of the setting
 
-        private PluginInitContext _context;
-        public string IconPath { get; private set; }
+        private PluginInitContext _context = null!;
+        public string IconPath { get; private set; } = null!;
         private bool _disposed;
 
         public ParPlugin()

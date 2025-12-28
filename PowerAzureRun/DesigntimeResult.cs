@@ -2,6 +2,8 @@
 
 #if !BUILDING
 global using Result = Community.PowerToys.Run.Plugin.PowerAzureRun.DesignTimeResult;
+#else
+global using Result = Wox.Plugin.Result;
 #endif
 
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
@@ -75,10 +77,10 @@ public class DesignTimeResult
 
 
 #if !BUILDING
-public partial class ParPlugin : IPlugin, IContextMenu, IDelayedExecutionPlugin
+public partial class ParPlugin : IPlugin, IContextMenu //, IDelayedExecutionPlugin
 {
     List<Wox.Plugin.Result> IPlugin.Query(Wox.Plugin.Query query) => default;
-    List<Wox.Plugin.Result> IDelayedExecutionPlugin.Query(Wox.Plugin.Query query, bool delayedExecution) => default;
+    //List<Wox.Plugin.Result> IDelayedExecutionPlugin.Query(Wox.Plugin.Query query, bool delayedExecution) => default;
     List<ContextMenuResult> IContextMenu.LoadContextMenus(Wox.Plugin.Result selectedResult) => default;
 }
 #endif

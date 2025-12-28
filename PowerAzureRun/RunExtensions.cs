@@ -8,7 +8,7 @@ using Wox.Plugin;
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun;
 
-internal static class RunExtensions
+public static class RunExtensions
 {
     public static Result FillBoilerplate(this Result result)
     {
