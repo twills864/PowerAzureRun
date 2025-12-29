@@ -12,7 +12,7 @@ public class QueryTests
     public static void ClassInit(TestContext testContext)
     {
         // This method is called once for the test class, before any tests of the class are run.
-        Plugin = new ParPlugin();
+        Plugin = ParPlugin.InitForTests();
         AutypoComplete_Top100 = AutypoUtil.CreateCompleteSynchronously(config => config
            .WithDataSource(Top100MostCommonWordsAlphabetized)
            .WithEagerLoading()

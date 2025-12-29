@@ -10,7 +10,7 @@ public class ResultTests
     {
         // This method is called once for the test class, before any tests of the class are run.
 
-        var plugin = new ParPlugin(); // Initialize ParPlugin.Instance
+        ParPlugin.InitForTests();
     }
 
     [TestMethod]

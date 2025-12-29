@@ -23,20 +23,20 @@ internal class Program
         string Env = "Dev";
         string env = Env.ToLower(); ;
 
-        var suites = fakeTools.Select(Fake.ToolSuite).ToList();
+        var tools = fakeTools.Select(Fake.ToolSuite).ToList();
 
         if (setClipboard)
         {
-            var serialized = DbStringUtil.SetClipboard(suites);
+            var serialized = DbStringUtil.SetClipboard(tools);
             Console.WriteLine(serialized);
         }
 
         //var test = suites[0].Portal.Dev.SqlDatabase;
 
-        return suites;
+        return tools;
     }
 
-    static void PrintSuitesForSpreadsheet(List<ToolSuite> suites)
+    static void PrintSuitesForSpreadsheet(List<ToolSuite> tools)
     {
         static string?[] appendTo(ToolSuite t, Func<PortalSuite, PortalEnvironmentSuite?> env)
         {
@@ -61,9 +61,9 @@ internal class Program
         {
             var sb = new StringBuilder();
 
-            foreach (var suite in suites)
+            foreach (var tool in tools)
             {
-                foreach (var item in appendTo(suite, envFunc))
+                foreach (var item in appendTo(tool, envFunc))
                     sb.Append(item ?? "").Append('\t');
 
                 sb.Length -= 1; // Trim \t

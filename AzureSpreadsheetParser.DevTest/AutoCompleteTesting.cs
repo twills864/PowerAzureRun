@@ -51,8 +51,8 @@ internal static class AutoCompleteTesting
             "pullrequests",
 
             "keyvault",
-            "api",
             "appinsights",
+            "api",
             "web",
             "handlers",
             "fmp",

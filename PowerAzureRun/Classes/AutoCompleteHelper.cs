@@ -30,7 +30,7 @@ public class AutoCompleteHelper
         (string[] previousTerms, string lastTerm) = query.SplitLastTerm();
 
         var ret = Autocomplete.Complete(lastTerm, context)
-            .Where(x => !previousTerms.Contains(x))
+            .Where(x => !previousTerms.Contains(x, StringComparer.OrdinalIgnoreCase))
             .ToDbList();
         return ret;
     }
@@ -38,7 +38,7 @@ public class AutoCompleteHelper
     public static AutoCompleteHelper LoadFromSpreadsheet()
     {
         var sheet = AzureSpreadsheet.Instance;
-        var tools = sheet.ToToolSuites();
+        var tools = sheet.ToolSuites;
 
         var words = GetSearchWords(tools.Select(x => x.ToolName.Replace(" ", "")));
         var ret = new AutoCompleteHelper(words);

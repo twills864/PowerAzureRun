@@ -13,4 +13,7 @@ public static class Configuration
     /// <example><code>MyProject</code></example>
     /// </summary>
     public static string RepoProjectName => AzureSpreadsheet.Instance.Config.RepoProjectName;
+
+    // TODO: Make configurable, add Firefox option
+    public static string ChromePath => @"C:\Program Files\Google\Chrome\Application\chrome.exe";
 }

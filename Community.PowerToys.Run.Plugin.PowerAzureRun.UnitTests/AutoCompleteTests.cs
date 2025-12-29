@@ -13,7 +13,7 @@ public class AutoCompleteTests
     {
         // This method is called once for the test class, before any tests of the class are run.
 
-        Plugin = new ParPlugin();
+        Plugin = ParPlugin.InitForTests();
         Autocomplete = new AutoCompleteHelper(GetAutucompleteSource());
     }
 
@@ -137,8 +137,8 @@ public class AutoCompleteTests
             "pullrequests",
 
             "keyvault",
-            "api",
             "appinsights",
+            "api",
             "web",
             "handlers",
             "fmp",

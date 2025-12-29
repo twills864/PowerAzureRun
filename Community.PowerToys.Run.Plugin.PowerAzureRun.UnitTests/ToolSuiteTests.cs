@@ -27,7 +27,7 @@ public sealed class ToolSuiteTests
         var sheet = AzureSpreadsheet.Instance;
         Assert.IsNotNull(sheet);
 
-        var suites = sheet.ToToolSuites();
+        var suites = sheet.ToolSuites;
         Assert.IsNotNull(suites);
 
         Assert.IsTrue(suites.Count == 6);

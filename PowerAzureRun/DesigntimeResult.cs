@@ -63,7 +63,7 @@ public class DesignTimeResult
     /// <summary>
     /// Gets or sets additional data associate with this result
     /// </summary>
-    public ParContextData ContextData { get; set; }
+    public object ContextData { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether usage based sorting should be applied to this result.

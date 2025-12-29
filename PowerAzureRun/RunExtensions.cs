@@ -71,14 +71,15 @@ public static class RunExtensions
         return result;
     }
 
+    public static ParContextData? GetContextData(this Result result) => (ParContextData?)result.ContextData;
+
     public static bool ParseTitle(Result result, ActionContext _context)
     {
-        bool hideAfterRun = true;
+        if (!ResultParser.TryParseResult(result, out ResultParser parsed))
+            return false;
 
-        // TODO
-        MessageBox.Show($"TODO: {result.Title}");
-
-        return hideAfterRun;
+        _ = parsed.OpenLinksAsync();
+        return true;
     }
 
     public static bool IsNullOrEmpty(this Query query) => query is null || string.IsNullOrEmpty(query.Search);

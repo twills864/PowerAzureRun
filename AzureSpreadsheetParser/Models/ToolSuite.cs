@@ -10,6 +10,7 @@ public class ToolSuite
     /// <example><code>MyTool</code></example>
     /// </summary>
     public required string ToolName { get; set; }
+    public string ToolNameSearch => ToolName.ToLowerInvariant().Replace(" ", "");
 
     // Local
 

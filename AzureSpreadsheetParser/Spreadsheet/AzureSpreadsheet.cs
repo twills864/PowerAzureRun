@@ -16,7 +16,10 @@ public class AzureSpreadsheet
     public EnvironmentPage UT { get; set; }
     public EnvironmentPage Prod { get; set; }
 
-    private AzureSpreadsheet() { }
+    private AzureSpreadsheet()
+    {
+        _toolSuites = new Lazy<List<ToolSuite>>(ToToolSuites, true);
+    }
 
     private const string FileName = "Config.xlsx";
 
@@ -100,7 +103,9 @@ public class AzureSpreadsheet
         }
     }
 
-    public List<ToolSuite> ToToolSuites()
+    public List<ToolSuite> ToolSuites => _toolSuites?.Value!;
+    private Lazy<List<ToolSuite>> _toolSuites;
+    private List<ToolSuite> ToToolSuites()
     {
         var tools = new List<ToolSuite>();
         foreach (EnvironmentPage envPage in new[] { Dev, QA, UT, Prod }.Where(x => x is not null))
