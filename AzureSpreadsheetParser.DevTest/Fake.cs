@@ -38,7 +38,7 @@ public static class Fake
         return new DevOpsSuite()
         {
             RepoName = MyTool,
-            Pipeline = $"https://dev.azure.com/{Configuration.RepoOrganizationName}/{Configuration.RepoProjectName}/_release?_a=releases&view=mine&definitionId={RandomUtil.ToNumberHash99($"{MyTool}/Pipeline")}",
+            Pipeline = $"https://dev.azure.com/{Configuration.RepoOrganizationName}/{Configuration.RepoProjectName}/_build?definitionId={RandomUtil.ToNumberHash99($"{MyTool}/Pipeline")}",
             Release = $"https://dev.azure.com/{Configuration.RepoOrganizationName}/{Configuration.RepoProjectName}/_release?_a=releases&view=mine&definitionId={RandomUtil.ToNumberHash99($"{MyTool}/Release")}"
         };
     }

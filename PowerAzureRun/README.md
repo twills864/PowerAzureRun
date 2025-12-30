@@ -1,3 +1,13 @@
+# TJ's TODO List
+* Reformat spreadsheet to reduce local file / dev ops repo redundancy
+    * Add an "Enabled" flag for relevant entries
+* Add search aliases
+    * `kv` for "Key Vault"
+    * Configurable aliases for a tool (`cr` could find "Cat Remover", for example)
+* Different icons depending on last search item (Key Vault key for `keyvault`)
+* Add default suggestions when there's not yet a last search term
+
+
 ![title image](https://github.com/8LWXpg/PowerToysRun-PluginTemplate/assets/105704427/0a6476f8-91b0-4245-be5b-9ec51f4a6a76)
 
 # PowerToysRun Plugin Template

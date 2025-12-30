@@ -29,12 +29,12 @@ public class EnvironmentRow
     public string DevOpsRepoName { get; set; }
 
     /// <summary>
-    /// <example><code>https://dev.azure.com/dscnoramreturns/SupplyChain/_release?_a=releases&amp;view=mine&amp;definitionId=141</code></example>
+    /// <example><code>https://dev.azure.com/myorganization/MyProject/_build?definitionId=123</code></example>
     /// </summary>
     public string Pipeline { get; set; }
 
     /// <summary>
-    /// <example><code>https://dev.azure.com/dscnoramreturns/SupplyChain/_release?_a=releases&amp;view=mine&amp;definitionId=141</code></example>
+    /// <example><code>https://dev.azure.com/myorganization/MyProject/_release?_a=releases&amp;view=mine&amp;definitionId=141</code></example>
     /// </summary>
     public string Release { get; set; }
 

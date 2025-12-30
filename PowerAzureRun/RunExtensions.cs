@@ -60,7 +60,7 @@ public static class RunExtensions
         // SubTitleHighlightData is *not* currently used by the UI.
         //result.SubTitleHighlightData = default;
 
-        // These are set for you when loading results.
+        // These are set for you when loading results. 
         //result.PluginDirectory = $"ParPluginDirectory";
         //result.Metadata = ParPlugin.PluginMetadata;
 

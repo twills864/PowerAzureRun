@@ -1,7 +1,10 @@
 using AzureSpreadsheetParser;
 using AzureSpreadsheetParser.Models;
 using AzureSpreadsheetParser.Spreadsheet;
+using Community.PowerToys.Run.Plugin.PowerAzureRun.Extensions;
 using System.Diagnostics;
+using System.IO;
+using System.Text;
 using System.Windows;
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
@@ -151,7 +154,8 @@ public class ResultParser
         return parsed.IsValid;
     }
 
-    public async Task OpenLinksAsync(int delayMs = 500)
+
+    public async Task OpenLinksAsync()
     {
         (List<string> fileLinks, List<string> webLinks) = GetLinksToOpen();
         if (!fileLinks.Any() && !webLinks.Any())
@@ -162,36 +166,121 @@ public class ResultParser
 
         string joined = string.Join("\r\n\r\n", fileLinks.Concat(webLinks));
         Clipboard.SetText(joined);
-        if (MessageBox.Show(joined, "[DEBUG] Opening:", MessageBoxButton.OKCancel) == MessageBoxResult.Cancel)
+        if (MessageBox.Show(joined, "[DEBUG] Opening:", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.OK) == MessageBoxResult.Cancel)
             return;
 
-        string newWindow = "--new-window ";
+        await OpenFileLinks();
+        await OpenWebLinks();
 
-        foreach (var link in webLinks)
+        async Task OpenFileLinks()
         {
-            Process.Start(new ProcessStartInfo
+            // Open directories immediately
+            foreach (var link in fileLinks.Where(Directory.Exists))
             {
-                FileName = Configuration.ChromePath,
-                //Arguments = $"{newWindow}http://google.com/search?q={Uri.EscapeDataString(link)}",
-                Arguments = $"{newWindow}{link}",
-                UseShellExecute = true
-            });
-            newWindow = "";
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = link,
+                        UseShellExecute = true
+                    });
+                }
+                catch (Exception ex)
+                {
+                    ex.ShowMessageBox();
+                }
+            }
 
-            if (link != webLinks[^1])
-                await Task.Delay(delayMs);
+            // Small delay before opening each next solution
+            for (int i = 0; i < fileLinks.Count; i++)
+            {
+                string? link = fileLinks[i];
+                if (!File.Exists(link))
+                    continue;
+
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = link,
+                        UseShellExecute = true
+                    });
+
+                    if (i != (fileLinks.Count - 1))
+                        await Task.Delay(Configuration.SlnDelayMs);
+                }
+                catch (Exception ex)
+                {
+                    ex.ShowMessageBox();
+                }
+            }
         }
 
-        foreach (var link in fileLinks)
+        async Task OpenWebLinks()
         {
-            Process.Start(new ProcessStartInfo
+            if (Configuration.UrlDelayMs == 0)
             {
-                FileName = link,
-                UseShellExecute = true
-            });
+                var args = new StringBuilder("--new-window ");
 
-            if (link != fileLinks[^1])
-                await Task.Delay(delayMs);
+                foreach (var link in webLinks)
+                    args.Append('"').Append(TransformLink(link)).Append("\" ");
+
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = Configuration.ChromePath,
+                        Arguments = args.ToString(),
+                        UseShellExecute = false
+                    });
+                }
+                catch (Exception ex)
+                {
+                    ex.ShowMessageBox();
+                }
+            }
+            else
+            {
+                string newWindow = "--new-window ";
+
+                for (int i = 0; i < webLinks.Count; i++)
+                {
+                    string? link = webLinks[i];
+                    if (!Uri.IsWellFormedUriString(link, UriKind.Absolute))
+                        continue;
+
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = Configuration.ChromePath,
+                        Arguments = $"{newWindow}{TransformLink(link)}",
+                        UseShellExecute = true
+                    });
+                    newWindow = "";
+
+                    if (i != (webLinks.Count - 1))
+                        await Task.Delay(Configuration.UrlDelayMs);
+                }
+            }
+
+            static string TransformLink(string link)
+            {
+#if !DEBUG
+                return link;
+#else
+                string html = $"""
+<!doctype html>
+<html>
+    <head><meta charset="utf-8"><title>{new PortalString(link).ResourceName}</title></head>
+    <body style="font-family:Segoe UI;padding:24px;">
+    <h2>{link}</h2>
+    </body>
+</html>
+""".Replace("\r\n", "");
+                string encoded = Uri.EscapeDataString(html);
+                string transformed = $"data:text/html;charset=utf-8,{encoded}";
+                return transformed;
+#endif
+            }
         }
     }
 
