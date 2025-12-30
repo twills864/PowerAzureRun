@@ -42,7 +42,7 @@ public sealed class ToolSuiteTests
         Assert.AreEqual(@"C:/Users/me/source/repos/BackScratcher/MyOrg.BackScratcher", tool.Folder);
         Assert.AreEqual(@"C:/Users/me/source/repos/BackScratcher/MyOrg.BackScratcher/BackScratcher.sln", tool.Solution);
         Assert.AreEqual(@"BackScratcher", tool.DevOps.RepoName);
-        Assert.AreEqual(@"https://dev.azure.com/myorganization/MyProject/_release?_a=releases&view=mine&definitionId=17", tool.DevOps.Pipeline);
+        Assert.AreEqual(@"https://dev.azure.com/myorganization/MyProject/_build?definitionId=17", tool.DevOps.Pipeline);
         Assert.AreEqual(@"https://dev.azure.com/myorganization/MyProject/_release?_a=releases&view=mine&definitionId=36", tool.DevOps.Release);
         Assert.AreEqual(@"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-BackScratcher/providers/Microsoft.KeyVault/vaults/dev-myorg-backscratcher-kv/secrets", (string?)tool.Portal.Dev!.KeyVault);
         Assert.AreEqual(@"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-BackScratcher/providers/Microsoft.Insights/components/dev-myorg-backscratcher-applicationinsights/overview", (string?)tool.Portal.Dev.AppInsights);
