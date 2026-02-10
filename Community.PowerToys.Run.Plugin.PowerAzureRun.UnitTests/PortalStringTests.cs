@@ -1,4 +1,4 @@
-﻿using AzureSpreadsheetParser.Models;
+﻿using AzureConfigParser.Models;
 
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests;

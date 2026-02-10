@@ -1,6 +1,6 @@
 using Autypo;
 using Autypo.Configuration;
-using AzureSpreadsheetParser.Spreadsheet;
+using AzureConfigParser.Spreadsheet;
 using PowerAzureRun.Shared.Extensions;
 using PowerAzureRun.Shared.Util;
 using Wox.Plugin;

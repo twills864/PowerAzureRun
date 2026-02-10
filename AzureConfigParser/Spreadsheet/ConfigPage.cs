@@ -1,6 +1,6 @@
 ﻿using ClosedXML.Excel;
 
-namespace AzureSpreadsheetParser.Spreadsheet;
+namespace AzureConfigParser.Spreadsheet;
 
 public class ConfigPage
 {

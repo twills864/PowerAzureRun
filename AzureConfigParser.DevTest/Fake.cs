@@ -1,6 +1,6 @@
-﻿using AzureSpreadsheetParser.Models;
+﻿using AzureConfigParser.Models;
 
-namespace AzureSpreadsheetParser.DevTest;
+namespace AzureConfigParser.DevTest;
 
 public static class Fake
 {

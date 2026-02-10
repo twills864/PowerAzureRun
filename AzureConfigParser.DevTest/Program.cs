@@ -1,7 +1,7 @@
-﻿using AzureSpreadsheetParser.Models;
+﻿using AzureConfigParser.Models;
 using System.Text;
 
-namespace AzureSpreadsheetParser.DevTest;
+namespace AzureConfigParser.DevTest;
 
 internal class Program
 {

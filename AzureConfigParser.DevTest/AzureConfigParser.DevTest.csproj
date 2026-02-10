@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AzureSpreadsheetParser\AzureSpreadsheetParser.csproj" />
+    <ProjectReference Include="..\AzureConfigParser\AzureConfigParser.csproj" />
   </ItemGroup>
 
 </Project>

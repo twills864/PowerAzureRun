@@ -1,9 +1,9 @@
-﻿using AzureSpreadsheetParser.Models;
+﻿using AzureConfigParser.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System.Text;
 
-namespace AzureSpreadsheetParser.DevTest;
+namespace AzureConfigParser.DevTest;
 
 internal static class DbStringUtil
 {

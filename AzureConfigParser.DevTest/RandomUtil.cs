@@ -1,7 +1,7 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 
-namespace AzureSpreadsheetParser.DevTest;
+namespace AzureConfigParser.DevTest;
 
 internal static class RandomUtil
 {

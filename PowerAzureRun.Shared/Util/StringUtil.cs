@@ -18,18 +18,18 @@ public static class StringUtil
     private const int BoldItalicUpperA = 0x1D63C;
     private const int BoldItalicLowerA = 0x1D656;
 
-    public static string Bold(this string input)
+    public static string? Bold(this string? input)
         => Convert(input, BoldUpperA, BoldLowerA, BoldDigit0);
 
-    public static string Italic(this string input)
+    public static string? Italic(this string? input)
         => Convert(input, ItalicUpperA, ItalicLowerA, null);
 
-    public static string BoldItalic(this string input)
+    public static string? BoldItalic(this string? input)
         => Convert(input, BoldItalicUpperA, BoldItalicLowerA, null);
 
-    private static string Convert(string input, int upperBase, int lowerBase, int? digitBase)
+    private static string? Convert(string? input, int upperBase, int lowerBase, int? digitBase)
     {
-        if (input == null)
+        if (input is null)
             return null;
 
         var sb = new StringBuilder(input.Length);
@@ -54,13 +54,13 @@ public static class StringUtil
         return converted;
     }
 
-    public static string Underline(this string text)
+    public static string? Underline(this string? text)
     {
         if (text is null)
             return null;
 
-        const string CombiningLowLine = "\u0332"; // U+0332  ̲
-        const string CombiningDoubleLowLine = "\u0333"; // U+0333  ̳  COMBINING DOUBLE LOW LINE
+        //const string CombiningLowLine = "\u0332"; // U+0332  ̲
+        //const string CombiningDoubleLowLine = "\u0333"; // U+0333  ̳  COMBINING DOUBLE LOW LINE
         const string CombiningDoubleMacron = "\u035F"; // U+035F  ͟  COMBINING DOUBLE MACRON BELOW
 
         var sb = new StringBuilder(text.Length * 2);

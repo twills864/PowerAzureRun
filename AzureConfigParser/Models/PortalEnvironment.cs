@@ -1,4 +1,4 @@
-﻿namespace AzureSpreadsheetParser.Models;
+﻿namespace AzureConfigParser.Models;
 
 public enum PortalEnvironment
 {

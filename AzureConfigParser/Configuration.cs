@@ -1,6 +1,6 @@
-﻿using AzureSpreadsheetParser.Spreadsheet;
+﻿using AzureConfigParser.Spreadsheet;
 
-namespace AzureSpreadsheetParser;
+namespace AzureConfigParser;
 
 public static class Configuration
 {

@@ -1,7 +1,7 @@
-﻿using AzureSpreadsheetParser.Spreadsheet;
+﻿using AzureConfigParser.Spreadsheet;
 using System.Diagnostics;
 
-namespace AzureSpreadsheetParser.Models;
+namespace AzureConfigParser.Models;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class ToolSuite

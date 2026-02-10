@@ -1,8 +1,8 @@
 ﻿using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
-using static AzureSpreadsheetParser.Configuration;
+using static AzureConfigParser.Configuration;
 
-namespace AzureSpreadsheetParser.Models;
+namespace AzureConfigParser.Models;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class DevOpsSuite
@@ -22,14 +22,14 @@ public class DevOpsSuite
     /// <summary>
     /// <example><code>https://dev.azure.com/myorganization/MyProject/_build?definitionId=123</code></example>
     /// </summary>
-    public string Pipeline { get; set; }
+    public string? Pipeline { get; set; }
 
     /// <summary>
     /// <example><code>https://dev.azure.com/myorganization/MyProject/_release?_a=releases&amp;view=mine&amp;definitionId=123</code></example>
     /// </summary>
-    public string Release { get; set; }
+    public string? Release { get; set; }
 
-    public ToolSuite _Root { get; set; }
+    public ToolSuite _Root { get; set; } = null!;
     public void FillRoot(ToolSuite root)
     {
         _Root = root;

@@ -35,7 +35,7 @@ powershell {
 			$files = @(
 				"Community.PowerToys.Run.Plugin.$safeProjectName.deps.json",
 				"Community.PowerToys.Run.Plugin.$safeProjectName.dll",
-				"../../../../../AzureSpreadsheetParser/bin/Debug/net9.0/AzureSpreadsheetParser.dll"
+				"../../../../../AzureConfigParser/bin/Debug/net9.0/AzureConfigParser.dll"
 				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/DocumentFormat.OpenXml.dll"
 				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/DocumentFormat.OpenXml.Framework.dll"
 				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/SixLabors.Fonts.dll"

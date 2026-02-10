@@ -1,7 +1,7 @@
 ﻿using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 
-namespace AzureSpreadsheetParser.Models;
+namespace AzureConfigParser.Models;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class PortalSuite

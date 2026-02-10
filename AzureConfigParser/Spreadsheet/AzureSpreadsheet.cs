@@ -1,11 +1,11 @@
-﻿using AzureSpreadsheetParser.Models;
+﻿using AzureConfigParser.Models;
 using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Packaging;
 using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 
-namespace AzureSpreadsheetParser.Spreadsheet;
+namespace AzureConfigParser.Spreadsheet;
 
 public class AzureSpreadsheet
 {

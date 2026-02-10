@@ -1,10 +1,10 @@
 ﻿using Autypo;
 using Autypo.Configuration;
-using AzureSpreadsheetParser.Models;
+using AzureConfigParser.Models;
 using PowerAzureRun.Shared.Extensions;
 using PowerAzureRun.Shared.Util;
 
-namespace AzureSpreadsheetParser.DevTest;
+namespace AzureConfigParser.DevTest;
 
 internal static class AutoCompleteTesting
 {

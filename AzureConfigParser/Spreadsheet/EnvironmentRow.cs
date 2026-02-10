@@ -1,7 +1,7 @@
 ﻿using ClosedXML.Excel;
-using static AzureSpreadsheetParser.Spreadsheet.EnvironmentPage;
+using static AzureConfigParser.Spreadsheet.EnvironmentPage;
 
-namespace AzureSpreadsheetParser.Spreadsheet;
+namespace AzureConfigParser.Spreadsheet;
 
 public class EnvironmentRow
 {

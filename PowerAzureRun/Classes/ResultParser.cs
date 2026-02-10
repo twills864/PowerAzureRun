@@ -1,6 +1,6 @@
-using AzureSpreadsheetParser;
-using AzureSpreadsheetParser.Models;
-using AzureSpreadsheetParser.Spreadsheet;
+using AzureConfigParser;
+using AzureConfigParser.Models;
+using AzureConfigParser.Spreadsheet;
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Extensions;
 using System.Diagnostics;
 using System.IO;

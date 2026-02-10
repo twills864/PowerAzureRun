@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36717.8
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzureSpreadsheetParser", "AzureSpreadsheetParser\AzureSpreadsheetParser.csproj", "{FBAEDBD1-5E37-4B4E-B8C0-AEA0EA794B67}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzureConfigParser", "AzureConfigParser\AzureConfigParser.csproj", "{FBAEDBD1-5E37-4B4E-B8C0-AEA0EA794B67}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzureSpreadsheetParser.DevTest", "AzureSpreadsheetParser.DevTest\AzureSpreadsheetParser.DevTest.csproj", "{6B831B0C-AC0C-4DF6-9443-BCE9F25E99F1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzureConfigParser.DevTest", "AzureConfigParser.DevTest\AzureConfigParser.DevTest.csproj", "{6B831B0C-AC0C-4DF6-9443-BCE9F25E99F1}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowerAzureRun", "PowerAzureRun\PowerAzureRun.csproj", "{E864A623-A38F-461C-B23A-61A75D71CBA8}"
 EndProject

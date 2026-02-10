@@ -1,7 +1,7 @@
 ﻿using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 
-namespace AzureSpreadsheetParser.Models;
+namespace AzureConfigParser.Models;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class PortalEnvironmentSuite
@@ -60,7 +60,7 @@ public class PortalEnvironmentSuite
             yield return Functions;
         }
 
-        public PortalEnvironmentSuite _Parent { get; set; }
+        public PortalEnvironmentSuite _Parent { get; set; } = null!;
         public ToolSuite _Root { get; set; }
         public void FillRoot(ToolSuite root, PortalEnvironmentSuite parent)
         {
@@ -113,8 +113,8 @@ public class PortalEnvironmentSuite
 
     public string _toolName => GetAllApps().FirstOrDefault(x => x is not null)?.ResourceName?.SubstringBeforeLast("-") ?? _Parent.ToolName;
 
-    public PortalSuite _Parent { get; set; }
-    public ToolSuite _Root { get; set; }
+    public PortalSuite _Parent { get; set; } = null!;
+    public ToolSuite _Root { get; set; } = null!;
     public void FillRoot(ToolSuite root, PortalSuite parent)
     {
         _Root = root;

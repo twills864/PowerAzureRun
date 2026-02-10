@@ -1,5 +1,5 @@
-﻿using AzureSpreadsheetParser;
-using AzureSpreadsheetParser.Spreadsheet;
+﻿using AzureConfigParser;
+using AzureConfigParser.Spreadsheet;
 using PowerAzureRun.Shared.Util;
 
 
