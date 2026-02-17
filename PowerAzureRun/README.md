@@ -1,6 +1,4 @@
 # TJ's TODO List
-* Reformat spreadsheet to reduce local file / dev ops repo redundancy
-    * Add an "Enabled" flag for relevant entries
 * Add search aliases
     * `kv` for "Key Vault"
     * Configurable aliases for a tool (`cr` could find "Cat Remover", for example)

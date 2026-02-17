@@ -1,5 +1,5 @@
-﻿using AzureConfigParser.Models;
-using AzureConfigParser.Spreadsheet;
+﻿using AzureConfigParser;
+using AzureConfigParser.Models;
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 using System.Diagnostics;
 
@@ -12,8 +12,6 @@ public class ResultParserTests
     public static void ClassInit(TestContext testContext)
     {
         // This method is called once for the test class, before any tests of the class are run.
-
-        ParPlugin.InitForTests();
     }
 
     [StackTraceHidden]
@@ -40,7 +38,7 @@ public class ResultParserTests
     }
 
 
-    [StackTraceHidden]
+    //[StackTraceHidden]
     private void AssertLinksToOpen(IEnumerable<string> fileLinks, IEnumerable<string> webLinks, ResultParser parser)
     {
         (List<string> parsedFileLinks, List<string> parsedWebLinks) = parser.GetLinksToOpen();
@@ -59,21 +57,21 @@ public class ResultParserTests
         Assert.IsTrue(goodBackStratch.HasAction);
         Assert.IsTrue(goodBackStratch.IsValid);
         Assert.IsNull(goodBackStratch.ErrorMessage);
-        Assert.IsTrue(goodBackStratch.Dev);
-        Assert.IsTrue(goodBackStratch.KeyVault);
-        Assert.IsTrue(goodBackStratch.ToolSuites.Any(x => x.ToolName == "Back Scratcher"));
+        Assert.IsTrue(goodBackStratch.UseDev);
+        Assert.IsTrue(goodBackStratch.UseKeyVault);
+        Assert.IsTrue(goodBackStratch.UsedToolSuites.Any(x => x.ToolName == "Back Scratcher"));
 
 
-        var tool = AzureSpreadsheet.Instance.ToolSuites.Where(x => x.ToolName == "Back Scratcher").FirstOrDefault()!;
+        var tool = AzureConfig.ToolSuites.Where(x => x.ToolName == "Back Scratcher").FirstOrDefault()!;
         Assert.IsNotNull(tool);
 
-        AssertLinksToOpen([], [tool.Portal.Dev!.KeyVault!], goodBackStratch);
+        AssertLinksToOpen([], [tool.Portal.KeyVault!.Dev!], goodBackStratch);
     }
 
     [TestMethod]
     public void TestBigParse()
     {
-        bool found = TryParse("dev qa ut prod backscratcher catremover folder sln repo commits pushes branches tags pullrequests keyvault appinsights api web handlers fmp functions sqlserver sqldatabase storage", out ResultParser parsed);
+        bool found = TryParse("dev qa ut prod backscratcher catremover folder sln repo commits pushes branches tags pullrequests pipelines releases keyvault appinsights api web handlers fmp functions sqlserver sqldatabase storage", out ResultParser parsed);
         Assert.IsTrue(found);
         Assert.IsTrue(parsed.HasEnv);
         Assert.IsTrue(parsed.HasTool);
@@ -81,38 +79,38 @@ public class ResultParserTests
         Assert.IsTrue(parsed.IsValid);
         Assert.IsNull(parsed.ErrorMessage);
 
-        Assert.IsTrue(parsed.Dev);
-        Assert.IsTrue(parsed.QA);
-        Assert.IsTrue(parsed.UT);
-        Assert.IsTrue(parsed.Prod);
+        Assert.IsTrue(parsed.UseDev);
+        Assert.IsTrue(parsed.UseQA);
+        Assert.IsTrue(parsed.UseUT);
+        Assert.IsTrue(parsed.UseProd);
 
-        Assert.IsTrue(parsed.Folder);
-        Assert.IsTrue(parsed.Sln);
+        Assert.IsTrue(parsed.UseFolder);
+        Assert.IsTrue(parsed.UseSln);
 
-        Assert.IsTrue(parsed.Repo);
-        Assert.IsTrue(parsed.Commits);
-        Assert.IsTrue(parsed.Pushes);
-        Assert.IsTrue(parsed.Branches);
-        Assert.IsTrue(parsed.Tags);
-        Assert.IsTrue(parsed.PullRequests);
+        Assert.IsTrue(parsed.UseRepo);
+        Assert.IsTrue(parsed.UseCommits);
+        Assert.IsTrue(parsed.UsePushes);
+        Assert.IsTrue(parsed.UseBranches);
+        Assert.IsTrue(parsed.UseTags);
+        Assert.IsTrue(parsed.UsePullRequests);
 
-        Assert.IsTrue(parsed.KeyVault);
-        Assert.IsTrue(parsed.AppInsights);
-        Assert.IsTrue(parsed.Api);
-        Assert.IsTrue(parsed.Web);
-        Assert.IsTrue(parsed.Handlers);
-        Assert.IsTrue(parsed.Fmp);
-        Assert.IsTrue(parsed.Functions);
+        Assert.IsTrue(parsed.UseKeyVault);
+        Assert.IsTrue(parsed.UseAppInsights);
+        Assert.IsTrue(parsed.UseApi);
+        Assert.IsTrue(parsed.UseWeb);
+        Assert.IsTrue(parsed.UseHandlers);
+        Assert.IsTrue(parsed.UseFmp);
+        Assert.IsTrue(parsed.UseFunctions);
 
-        Assert.IsTrue(parsed.SqlServer);
-        Assert.IsTrue(parsed.SqlDatabase);
+        Assert.IsTrue(parsed.UseSqlServer);
+        Assert.IsTrue(parsed.UseSqlDatabase);
 
-        Assert.IsTrue(parsed.Storage);
+        Assert.IsTrue(parsed.UseStorage);
 
-        CollectionAssert.AreEquivalent(parsed.ToolSuites.Select(x => x.ToolName).ToArray(), new string[] { "Back Scratcher", "Cat Remover" });
+        CollectionAssert.AreEquivalent(parsed.UsedToolSuites.Select(x => x.ToolName).ToArray(), new string[] { "Back Scratcher", "Cat Remover" });
 
-        var backScratcher = parsed.ToolSuites.Where(x => x.ToolName == "Back Scratcher").FirstOrDefault()!;
-        var catRemover = parsed.ToolSuites.Where(x => x.ToolName == "Cat Remover").FirstOrDefault()!;
+        var backScratcher = parsed.UsedToolSuites.Where(x => x.ToolName == "Back Scratcher").FirstOrDefault()!;
+        var catRemover = parsed.UsedToolSuites.Where(x => x.ToolName == "Cat Remover").FirstOrDefault()!;
         var tools = new[] { backScratcher, catRemover };
 
         Assert.IsNotNull(backScratcher);
@@ -128,14 +126,6 @@ public class ResultParserTests
 
         List<string> webLinks = [];
 
-        var envFuncs = new List<Func<PortalSuite, PortalEnvironmentSuite?>>()
-        {
-            p => p.Dev,
-            p => p.QA,
-            p => p.UT,
-            p => p.Prod
-        };
-
         foreach (var tool in tools)
         {
             webLinks.Add(tool.DevOps.Repo);
@@ -144,28 +134,24 @@ public class ResultParserTests
             webLinks.Add(tool.DevOps.Branches);
             webLinks.Add(tool.DevOps.Tags);
             webLinks.Add(tool.DevOps.PullRequests);
+
+            webLinks.AddRange(tool.DevOps.Pipelines!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.DevOps.Releases!.AllEnvironmentStrings().Select(x => x!.Url)!);
         }
 
-        foreach (var envFunc in envFuncs)
+
+        foreach (var tool in tools)
         {
-            foreach (var tool in tools)
-            {
-                var env = envFunc(tool.Portal);
-
-                if (env is null)
-                    continue;
-
-                webLinks.Add(env.KeyVault!);
-                webLinks.Add(env.AppInsights!);
-                webLinks.Add(env.Apps.Api!);
-                webLinks.Add(env.Apps.Web!);
-                webLinks.Add(env.Apps.Handlers!);
-                webLinks.Add(env.Apps.FailedMessageHandlers!);
-                webLinks.Add(env.Apps.Functions!);
-                webLinks.Add(env.SqlServer!);
-                webLinks.Add(env.SqlDatabase!);
-                webLinks.Add(env.Storage!);
-            }
+            webLinks.AddRange(tool.Portal.KeyVault!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.AppInsights!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.Apps.Api!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.Apps.Web!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.Apps.Handlers!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.Apps.FailedMessageHandlers!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.Apps.Functions!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.SqlServer!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.SqlDatabase!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.Storage!.AllEnvironmentStrings().Select(x => x!.Url)!);
         }
 
         AssertLinksToOpen(fileLinks, webLinks, parsed);
@@ -177,43 +163,40 @@ public class ResultParserTests
     [TestMethod]
     public void ComprehensivelyTestParse()
     {
-        var tools = AzureSpreadsheet.Instance.ToolSuites;
-        (string env, Func<ToolSuite, PortalEnvironmentSuite> envFunc)[] envs = [
-            ("dev", t => t.Portal.Dev!),
-            ("qa", t => t.Portal.QA!),
-            ("ut", t => t.Portal.UT!),
-            ("prod", t => t.Portal.Prod!),
-        ];
-        (string search, Func<ResultParser, bool> prop, Func<ToolSuite, PortalEnvironmentSuite, (string link, bool isFileLink)> link)[] searches = [
-            ("folder", r => r.Folder, (t, e) => (t.Folder, true)),
-            ("sln", r => r.Sln, (t, e) => (t.Solution, true)),
-            ("repo", r => r.Repo, (t, e) => (t.DevOps.Repo, false)),
-            ("commits", r => r.Commits, (t, e) => (t.DevOps.Commits, false)),
-            ("pushes", r => r.Pushes, (t, e) => (t.DevOps.Pushes, false)),
-            ("branches", r => r.Branches, (t, e) => (t.DevOps.Branches, false)),
-            ("tags", r => r.Tags, (t, e) => (t.DevOps.Tags, false)),
-            ("pullrequests", r => r.PullRequests, (t, e) => (t.DevOps.PullRequests, false)),
-            ("keyvault", r => r.KeyVault, (t, e) => (e.KeyVault!, false)),
-            ("appinsights", r => r.AppInsights, (t, e) => (e.AppInsights!, false)),
-            ("api", r => r.Api, (t, e) => (e.Apps.Api!, false)),
-            ("web", r => r.Web, (t, e) => (e.Apps.Web!, false)),
-            ("handlers", r => r.Handlers, (t, e) => (e.Apps.Handlers!, false)),
-            ("fmp", r => r.Fmp, (t, e) => (e.Apps.FailedMessageHandlers!, false)),
-            ("functions", r => r.Functions, (t, e) => (e.Apps.Functions!, false)),
-            ("sqlserver", r => r.SqlServer, (t, e) => (e.SqlServer!, false)),
-            ("sqldatabase", r => r.SqlDatabase, (t, e) => (e.SqlDatabase!, false)),
-            ("storage", r => r.Storage, (t, e) => (e.Storage!, false)),
+        var tools = AzureConfig.ToolSuites;
+
+        (string search, Func<ResultParser, bool> prop, Func<ToolSuite, (IEnumerable<string> links, bool isFileLink)> link)[] searches = [
+            ("folder", r => r.UseFolder, t => ([t.Folder], true)),
+            ("sln", r => r.UseSln, t => ([t.Solution], true)),
+            ("repo", r => r.UseRepo, t => ([t.DevOps.Repo], false)),
+            ("commits", r => r.UseCommits, t => ([t.DevOps.Commits], false)),
+            ("pushes", r => r.UsePushes, t => ([t.DevOps.Pushes], false)),
+            ("branches", r => r.UseBranches, t => ([t.DevOps.Branches], false)),
+            ("tags", r => r.UseTags, t => ([t.DevOps.Tags], false)),
+            ("pullrequests", r => r.UsePullRequests, t => ([t.DevOps.PullRequests], false)),
+
+            ("pipelines", r => r.UsePipelines, t => (t.DevOps.Pipelines!.AllUrls(), false)),
+            ("releases", r => r.UseReleases, t => (t.DevOps.Releases!.AllUrls(), false)),
+
+            ("keyvault", r => r.UseKeyVault, t => (t.Portal.KeyVault!.AllUrls(), false)),
+            ("appinsights", r => r.UseAppInsights, t => (t.Portal.AppInsights!.AllUrls(), false)),
+            ("api", r => r.UseApi, t => (t.Portal.Apps.Api!.AllUrls(), false)),
+            ("web", r => r.UseWeb, t => (t.Portal.Apps.Web!.AllUrls(), false)),
+            ("handlers", r => r.UseHandlers, t => (t.Portal.Apps.Handlers!.AllUrls(), false)),
+            ("fmp", r => r.UseFmp, t => (t.Portal.Apps.FailedMessageHandlers!.AllUrls(), false)),
+            ("functions", r => r.UseFunctions, t => (t.Portal.Apps.Functions!.AllUrls(), false)),
+            ("sqlserver", r => r.UseSqlServer, t => (t.Portal.SqlServer!.AllUrls(), false)),
+            ("sqldatabase", r => r.UseSqlDatabase, t => (t.Portal.SqlDatabase!.AllUrls(), false)),
+            ("storage", r => r.UseStorage, t => (t.Portal.Storage!.AllUrls(), false)),
         ];
 
         int tested = 0;
 
         foreach (ToolSuite tool in tools)
         {
-            foreach ((string envString, Func<ToolSuite, PortalEnvironmentSuite> envFunc) in envs)
+            foreach (string envString in new string[] { "dev", "qa", "ut", "prod" })
             {
-                PortalEnvironmentSuite env = envFunc(tool);
-
-                foreach ((string search, Func<ResultParser, bool> prop, Func<ToolSuite, PortalEnvironmentSuite, (string link, bool isFileLink)> linkFunc) in searches)
+                foreach ((string search, Func<ResultParser, bool> prop, Func<ToolSuite, (IEnumerable<string> links, bool isFileLink)> linkFunc) in searches)
                 {
                     string query = $"{envString} {tool.ToolName.Replace(" ", "")} {search}";
                     bool found = TryParse(query, out ResultParser parsed);
@@ -225,20 +208,30 @@ public class ResultParserTests
                     Assert.IsNull(parsed.ErrorMessage, $"Parsed result has error message for query: {query}");
                     Assert.IsTrue(envString switch
                     {
-                        "dev" => parsed.Dev,
-                        "qa" => parsed.QA,
-                        "ut" => parsed.UT,
-                        "prod" => parsed.Prod,
+                        "dev" => parsed.UseDev,
+                        "qa" => parsed.UseQA,
+                        "ut" => parsed.UseUT,
+                        "prod" => parsed.UseProd,
                         _ => false
                     }, $"Parsed result missing env flag for query: {query}");
 
-                    var foundTool = parsed.ToolSuites.FirstOrDefault(x => x.ToolName == tool.ToolName);
+                    var foundTool = parsed.UsedToolSuites.FirstOrDefault(x => x.ToolName == tool.ToolName);
                     Assert.IsNotNull(foundTool, $"Parsed result missing tool suite for query: {query}");
 
                     bool propTrue = prop(parsed);
                     Assert.IsTrue(propTrue, $"Parsed result missing action flag for query: {query}");
 
-                    (string link, bool isFileLink) = linkFunc(tool, env);
+
+                    (IEnumerable<string> links, bool isFileLink) = linkFunc(tool);
+                    string link = links.Count() == 1 ? links.Single() : envString switch
+                    {
+                        "dev" => links.ElementAt(0),
+                        "qa" => links.ElementAt(1),
+                        "ut" => links.ElementAt(2),
+                        "prod" => links.Last(),
+                        _ => throw new ArgumentException()
+                    };
+
                     string[] files = isFileLink ? [link] : [];
                     string[] webs = isFileLink ? [] : [link];
                     AssertLinksToOpen(files, webs, parsed);

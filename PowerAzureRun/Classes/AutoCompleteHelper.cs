@@ -1,6 +1,6 @@
 using Autypo;
 using Autypo.Configuration;
-using AzureConfigParser.Spreadsheet;
+using AzureConfigParser;
 using PowerAzureRun.Shared.Extensions;
 using PowerAzureRun.Shared.Util;
 using Wox.Plugin;
@@ -35,12 +35,11 @@ public class AutoCompleteHelper
         return ret;
     }
 
-    public static AutoCompleteHelper LoadFromSpreadsheet()
+    public static AutoCompleteHelper LoadFromConfig()
     {
-        var sheet = AzureSpreadsheet.Instance;
-        var tools = sheet.ToolSuites;
-
-        var words = GetSearchWords(tools.Select(x => x.ToolName.Replace(" ", "")));
+        var tools = AzureConfig.ToolSuites;
+        var toolNames = tools.Where(x => x.IsEnabled).Select(x => x.ToolName.Replace(" ", ""));
+        var words = GetSearchWords(toolNames);
         var ret = new AutoCompleteHelper(words);
         return ret;
     }
@@ -60,6 +59,8 @@ public class AutoCompleteHelper
         "branches",
         "tags",
         "pullrequests",
+        "pipelines",
+        "releases",
 
         "keyvault",
         "api",
@@ -74,8 +75,8 @@ public class AutoCompleteHelper
 
         "storage",
     ];
-    public static IEnumerable<string> GetSearchWords(IEnumerable<string> tools)
+    public static IEnumerable<string> GetSearchWords(IEnumerable<string> toolNames)
     {
-        return [..SearchWords, ..tools];
+        return [..SearchWords, ..toolNames];
     }
 }

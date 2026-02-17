@@ -1,16 +1,26 @@
-﻿using PowerAzureRun.Shared.Util;
+﻿using Newtonsoft.Json;
+using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 
 namespace AzureConfigParser.Models;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 [DebuggerTypeProxy(typeof(PortalStringDebuggerView))]
+[JsonConverter(typeof(PortalStringJsonConverter))]
 public class PortalString
 {
     /// <summary>
     /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets</code></example>
     /// </summary>
-    public string? Url { get; }
+    public string? Url
+    {
+        get => url;
+        private set
+        {
+            url = value;
+            UrlSplit = (url is null) ? NullSplit : url.Split("/", StringSplitOptions.RemoveEmptyEntries);
+        }
+    }
 
     /// <summary><example><code>
     ///  [0] = https:
@@ -27,14 +37,14 @@ public class PortalString
     /// [11] = dev-myorg-mytool-kv ✨
     /// [12] = secrets ✨ (optional)
     /// </code></example></summary>
-    private string[] UrlSplit { get; }
+    private string?[] UrlSplit { get; set; } = NullSplit;
 
 
     private static readonly string[] NullSplit = Enumerable.Repeat<string>(null!, 13).ToArray();
+    public PortalString() { }
     public PortalString(string? url)
     {
         Url = url;
-        UrlSplit = (url is null) ? NullSplit : url.Split("/", StringSplitOptions.RemoveEmptyEntries);
     }
 
 
@@ -336,5 +346,31 @@ public class PortalString
         {"Microsoft.DesktopVirtualization/scalingPlans", "Virtual desktop scaling plan"},
         #endregion
     };
+    private string? url;
     #endregion
+}
+
+public sealed class PortalStringJsonConverter : JsonConverter<PortalString>
+{
+    public override void WriteJson(JsonWriter writer, PortalString? value, JsonSerializer serializer)
+    {
+        writer.WriteValue(value?.Url);
+    }
+
+    public override PortalString? ReadJson(
+        JsonReader reader,
+        Type objectType,
+        PortalString? existingValue,
+        bool hasExistingValue,
+        JsonSerializer serializer)
+    {
+        if (reader.TokenType == JsonToken.Null)
+            return new PortalString(null);
+
+        if (reader.TokenType != JsonToken.String)
+            throw new JsonSerializationException($"Unexpected token {reader.TokenType} when parsing PortalString.");
+
+        string? url = (string?)reader.Value;
+        return new PortalString(url);
+    }
 }

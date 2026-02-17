@@ -1,11 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net9.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
     <Title>$(AssemblyName)</Title>
+	<UseWPF>true</UseWPF>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,7 +14,7 @@
   </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="*" />
+      <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.96.1" />
     </ItemGroup>
 
 </Project>

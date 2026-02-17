@@ -1,0 +1,91 @@
+{
+  "DevOpsRepoOrganizationName": "myorganization", // The name of the organization as it appears in an Azure Dev Ops link. Ex: myorganization
+  "DevOpsRepoProjectName": "MyProject", // The name of the project as it appears in an Azure Dev Ops link. Ex: MyProject
+  "SlnDelayMs": 5000, // How long to wait between opening each next Visual Studio solution, in milliseconds. A value of at least ~5000 is recommended to allow VS enough time to load the solutions and place them in the Windows task bar in order.
+  "UrlDelayMs": 0, // How long to wait between opening each next URL link, in milliseconds. Set to 0 for no delay.
+  "ToolSuites": [
+    {
+      "ToolName": "MyTool",
+      "IsEnabled": true,
+      "__Folder": "C:/Users/me/source/repos/MyTool/MyOrg.MyTool",
+      "Solution": "C:/Users/me/source/repos/MyTool/MyOrg.MyTool/MyTool.sln",
+      "DevOps": {
+        "RepoName": "MyTool",
+        "Pipelines": {
+          "______Dev (Gated)": "https://dev.azure.com/myorganization/MyOrganization/_build?definitionId=123",
+          "__________QA (CI)": "https://dev.azure.com/myorganization/MyOrganization/_build?definitionId=456",
+          "UT/Prod (Release)": "https://dev.azure.com/myorganization/MyOrganization/_build?definitionId=789"
+        },
+        "Releases": {
+          "____Dev": "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=mine&definitionId=123",
+          "_____QA": "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=mine&definitionId=456",
+          "UT/Prod": "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=mine&definitionId=789"
+        }
+      },
+      "Portal": {
+        "KeyVault": {
+          "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets",
+          "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.KeyVault/vaults/qa-myorg-mytool-kv/secrets",
+          "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.KeyVault/vaults/ut-myorg-mytool-kv/secrets",
+          "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.KeyVault/vaults/prod-myorg-mytool-kv/secrets"
+        },
+        "AppInsights": {
+          "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Insights/components/dev-myorg-mytool-applicationinsights/overview",
+          "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Insights/components/qa-myorg-mytool-applicationinsights/overview",
+          "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Insights/components/ut-myorg-mytool-applicationinsights/overview",
+          "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Insights/components/prod-myorg-mytool-applicationinsights/overview"
+        },
+        "Apps": {
+          "Api": {
+            "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-api/appServices",
+            "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Web/sites/qa-myorg-mytool-api/appServices",
+            "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Web/sites/ut-myorg-mytool-api/appServices",
+            "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Web/sites/prod-myorg-mytool-api/appServices"
+          },
+          "Web": {
+            "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-web/appServices",
+            "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Web/sites/qa-myorg-mytool-web/appServices",
+            "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Web/sites/ut-myorg-mytool-web/appServices",
+            "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Web/sites/prod-myorg-mytool-web/appServices"
+          },
+          "Handlers": {
+            "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-handlers/appServices",
+            "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Web/sites/qa-myorg-mytool-handlers/appServices",
+            "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Web/sites/ut-myorg-mytool-handlers/appServices",
+            "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Web/sites/prod-myorg-mytool-handlers/appServices"
+          },
+          "FailedMessageHandlers": {
+            "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-fmp/appServices",
+            "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Web/sites/qa-myorg-mytool-fmp/appServices",
+            "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Web/sites/ut-myorg-mytool-fmp/appServices",
+            "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Web/sites/prod-myorg-mytool-fmp/appServices"
+          },
+          "Functions": {
+            "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-functions/appServices",
+            "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Web/sites/qa-myorg-mytool-functions/appServices",
+            "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Web/sites/ut-myorg-mytool-functions/appServices",
+            "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Web/sites/prod-myorg-mytool-functions/appServices"
+          }
+        },
+        "SqlServer": {
+          "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Sql/servers/devmyorgmytoolsql/overview",
+          "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Sql/servers/qamyorgmytoolsql/overview",
+          "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Sql/servers/utmyorgmytoolsql/overview",
+          "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Sql/servers/prodmyorgmytoolsql/overview"
+        },
+        "SqlDatabase": {
+          "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Sql/servers/devmyorgmytoolsql/databases/DevMyOrgMyToolSQL/overview",
+          "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Sql/servers/qamyorgmytoolsql/databases/QAMyOrgMyToolSQL/overview",
+          "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Sql/servers/utmyorgmytoolsql/databases/UTMyOrgMyToolSQL/overview",
+          "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Sql/servers/prodmyorgmytoolsql/databases/ProdMyOrgMyToolSQL/overview"
+        },
+        "Storage": {
+          "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Storage/storageAccounts/devmyorgmytoolstorage/containersList",
+          "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Storage/storageAccounts/qamyorgmytoolstorage/containersList",
+          "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Storage/storageAccounts/utmyorgmytoolstorage/containersList",
+          "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Storage/storageAccounts/prodmyorgmytoolstorage/containersList"
+        }
+      }
+    }
+  ]
+}

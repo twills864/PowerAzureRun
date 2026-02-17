@@ -27,11 +27,11 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
         public ParPlugin()
         {
             Instance = this;
-            AutoComplete = AutoCompleteHelper.LoadFromSpreadsheet();
+            AutoComplete = AutoCompleteHelper.LoadFromConfig();
         }
 
         private static readonly Lock TestLock = new();
-        public static ParPlugin InitForTests()
+        public static ParPlugin InitForUnitTests()
         {
             lock(TestLock)
             {

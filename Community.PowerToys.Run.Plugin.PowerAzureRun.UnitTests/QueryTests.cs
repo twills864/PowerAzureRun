@@ -12,7 +12,6 @@ public class QueryTests
     public static void ClassInit(TestContext testContext)
     {
         // This method is called once for the test class, before any tests of the class are run.
-        Plugin = ParPlugin.InitForTests();
         AutypoComplete_Top100 = AutypoUtil.CreateCompleteSynchronously(config => config
            .WithDataSource(Top100MostCommonWordsAlphabetized)
            .WithEagerLoading()
@@ -33,7 +32,7 @@ public class QueryTests
         Assert.IsTrue(dev.Count > 0);
     }
 
-    internal static ParPlugin Plugin { get; private set; } = null!;
+    internal static ParPlugin Plugin => PowerAzureRunTests.Plugin;
 
     internal static IAutypoComplete AutypoComplete_Top100 { get; private set; } = null!;
 

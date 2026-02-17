@@ -1,7 +1,7 @@
 using AzureConfigParser;
 using AzureConfigParser.Models;
-using AzureConfigParser.Spreadsheet;
-using Community.PowerToys.Run.Plugin.PowerAzureRun.Extensions;
+using AzureConfigParser.Models.StringSuites;
+using PowerAzureRun.Shared.Extensions;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -11,35 +11,37 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 
 public class ResultParser
 {
-    public bool Dev { get; set; }
-    public bool QA { get; set; }
-    public bool UT { get; set; }
-    public bool Prod { get; set; }
+    public bool UseDev { get; set; }
+    public bool UseQA { get; set; }
+    public bool UseUT { get; set; }
+    public bool UseProd { get; set; }
 
-    public bool Folder { get; set; }
-    public bool Sln { get; set; }
+    public bool UseFolder { get; set; }
+    public bool UseSln { get; set; }
 
-    public bool Repo { get; set; }
-    public bool Commits { get; set; }
-    public bool Pushes { get; set; }
-    public bool Branches { get; set; }
-    public bool Tags { get; set; }
-    public bool PullRequests { get; set; }
+    public bool UseRepo { get; set; }
+    public bool UseCommits { get; set; }
+    public bool UsePushes { get; set; }
+    public bool UseBranches { get; set; }
+    public bool UseTags { get; set; }
+    public bool UsePullRequests { get; set; }
+    public bool UsePipelines { get; set; }
+    public bool UseReleases { get; set; }
 
-    public bool KeyVault { get; set; }
-    public bool AppInsights { get; set; }
-    public bool Api { get; set; }
-    public bool Web { get; set; }
-    public bool Handlers { get; set; }
-    public bool Fmp { get; set; }
-    public bool Functions { get; set; }
+    public bool UseKeyVault { get; set; }
+    public bool UseAppInsights { get; set; }
+    public bool UseApi { get; set; }
+    public bool UseWeb { get; set; }
+    public bool UseHandlers { get; set; }
+    public bool UseFmp { get; set; }
+    public bool UseFunctions { get; set; }
 
-    public bool SqlServer { get; set; }
-    public bool SqlDatabase { get; set; }
+    public bool UseSqlServer { get; set; }
+    public bool UseSqlDatabase { get; set; }
 
-    public bool Storage { get; set; }
+    public bool UseStorage { get; set; }
 
-    public List<ToolSuite> ToolSuites { get; set; } = [];
+    public List<ToolSuite> UsedToolSuites { get; set; } = [];
     public string? ErrorMessage
     {
         get
@@ -53,13 +55,19 @@ public class ResultParser
 
 
 
-    public bool HasEnv => Dev || QA || UT || Prod;
-    public bool HasTool => ToolSuites.Any();
-    public bool HasAction => Folder || Sln || Repo || Commits || Pushes || Branches || Tags || PullRequests
-        || KeyVault || AppInsights || Api || Web || Handlers || Fmp || Functions
-        || SqlServer || SqlDatabase || Storage;
+    public bool HasEnv => UseDev || UseQA || UseUT || UseProd;
+    public bool HasTool => UsedToolSuites.Any();
 
-    public bool IsValid => HasEnv && HasTool && HasAction && ErrorMessages is null;
+    public bool HasLocalAction => UseFolder || UseSln;
+    public bool HasDevOpsAction => UseRepo || UseCommits || UsePushes || UseBranches || UseTags || UsePullRequests || UsePipelines || UseReleases;
+    public bool HasPortalAction => UseKeyVault || UseAppInsights || UseApi || UseWeb || UseHandlers || UseFmp || UseFunctions
+        || UseSqlServer || UseSqlDatabase || UseStorage;
+    public bool HasAction => HasLocalAction || HasDevOpsAction || HasPortalAction;
+
+
+    public bool NeedsEnv => HasPortalAction || UsePipelines || UseReleases;
+    public bool IsValid => HasTool && HasAction && ErrorMessages is null
+        && (!NeedsEnv || HasEnv);
 
 
 
@@ -92,57 +100,61 @@ public class ResultParser
         foreach (string term in split)
         {
             if (term == "dev")
-                parsed.Dev = true;
+                parsed.UseDev = true;
             else if (term == "qa")
-                parsed.QA = true;
+                parsed.UseQA = true;
             else if (term == "ut")
-                parsed.UT = true;
+                parsed.UseUT = true;
             else if (term == "prod")
-                parsed.Prod = true;
+                parsed.UseProd = true;
 
             else if (term == "folder")
-                parsed.Folder = true;
+                parsed.UseFolder = true;
             else if (term == "sln")
-                parsed.Sln = true;
+                parsed.UseSln = true;
 
             else if (term == "repo")
-                parsed.Repo = true;
+                parsed.UseRepo = true;
             else if (term == "commits")
-                parsed.Commits = true;
+                parsed.UseCommits = true;
             else if (term == "pushes")
-                parsed.Pushes = true;
+                parsed.UsePushes = true;
             else if (term == "branches")
-                parsed.Branches = true;
+                parsed.UseBranches = true;
             else if (term == "tags")
-                parsed.Tags = true;
+                parsed.UseTags = true;
             else if (term == "pullrequests")
-                parsed.PullRequests = true;
+                parsed.UsePullRequests = true;
+            else if (term == "pipelines")
+                parsed.UsePipelines = true;
+            else if (term == "releases")
+                parsed.UseReleases = true;
 
             else if (term == "keyvault")
-                parsed.KeyVault = true;
+                parsed.UseKeyVault = true;
             else if (term == "appinsights")
-                parsed.AppInsights = true;
+                parsed.UseAppInsights = true;
             else if (term == "api")
-                parsed.Api = true;
+                parsed.UseApi = true;
             else if (term == "web")
-                parsed.Web = true;
+                parsed.UseWeb = true;
             else if (term == "handlers")
-                parsed.Handlers = true;
+                parsed.UseHandlers = true;
             else if (term == "fmp")
-                parsed.Fmp = true;
+                parsed.UseFmp = true;
             else if (term == "functions")
-                parsed.Functions = true;
+                parsed.UseFunctions = true;
 
             else if (term == "sqlserver")
-                parsed.SqlServer = true;
+                parsed.UseSqlServer = true;
             else if (term == "sqldatabase")
-                parsed.SqlDatabase = true;
+                parsed.UseSqlDatabase = true;
 
             else if (term == "storage")
-                parsed.Storage = true;
+                parsed.UseStorage = true;
 
             else if (TryGetToolsuite(term, out ToolSuite? toolSuite))
-                parsed.ToolSuites.Add(toolSuite!);
+                parsed.UsedToolSuites.Add(toolSuite!);
 
             else
             {
@@ -152,6 +164,12 @@ public class ResultParser
         }
 
         return parsed.IsValid;
+    }
+
+    private static bool TryGetToolsuite(string parsedToolName, out ToolSuite? toolSuite)
+    {
+        toolSuite = AzureConfig.ToolSuites.Where(x => x.ToolNameSearch == parsedToolName).FirstOrDefault();
+        return toolSuite != default;
     }
 
 
@@ -165,9 +183,13 @@ public class ResultParser
         }
 
         string joined = string.Join("\r\n\r\n", fileLinks.Concat(webLinks));
+
+#if DEBUG
         Clipboard.SetText(joined);
+
         if (MessageBox.Show(joined, "[DEBUG] Opening:", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.OK) == MessageBoxResult.Cancel)
             return;
+#endif
 
         await OpenFileLinks();
         await OpenWebLinks();
@@ -187,7 +209,7 @@ public class ResultParser
                 }
                 catch (Exception ex)
                 {
-                    ex.ShowMessageBox();
+                    ex.Show();
                 }
             }
 
@@ -207,18 +229,18 @@ public class ResultParser
                     });
 
                     if (i != (fileLinks.Count - 1))
-                        await Task.Delay(Configuration.SlnDelayMs);
+                        await Task.Delay(AzureConfig.SlnDelayMs);
                 }
                 catch (Exception ex)
                 {
-                    ex.ShowMessageBox();
+                    ex.Show();
                 }
             }
         }
 
         async Task OpenWebLinks()
         {
-            if (Configuration.UrlDelayMs == 0)
+            if (AzureConfig.UrlDelayMs == 0)
             {
                 var args = new StringBuilder("--new-window ");
 
@@ -229,14 +251,14 @@ public class ResultParser
                 {
                     Process.Start(new ProcessStartInfo
                     {
-                        FileName = Configuration.ChromePath,
+                        FileName = AzureConfig.ChromePath,
                         Arguments = args.ToString(),
                         UseShellExecute = false
                     });
                 }
                 catch (Exception ex)
                 {
-                    ex.ShowMessageBox();
+                    ex.Show();
                 }
             }
             else
@@ -251,14 +273,14 @@ public class ResultParser
 
                     Process.Start(new ProcessStartInfo
                     {
-                        FileName = Configuration.ChromePath,
+                        FileName = AzureConfig.ChromePath,
                         Arguments = $"{newWindow}{TransformLink(link)}",
                         UseShellExecute = true
                     });
                     newWindow = "";
 
                     if (i != (webLinks.Count - 1))
-                        await Task.Delay(Configuration.UrlDelayMs);
+                        await Task.Delay(AzureConfig.UrlDelayMs);
                 }
             }
 
@@ -267,10 +289,20 @@ public class ResultParser
 #if !DEBUG
                 return link;
 #else
+                // Display the link as text on an otherwise blank page.
+                string resourceName;
+                try
+                {
+                    resourceName = new PortalString(link).ResourceName;
+                }
+                catch (IndexOutOfRangeException)
+                {
+                    resourceName = link;
+                }
                 string html = $"""
 <!doctype html>
 <html>
-    <head><meta charset="utf-8"><title>{new PortalString(link).ResourceName}</title></head>
+    <head><meta charset="utf-8"><title>{resourceName}</title></head>
     <body style="font-family:Segoe UI;padding:24px;">
     <h2>{link}</h2>
     </body>
@@ -289,33 +321,16 @@ public class ResultParser
         var fileLinks = new List<string>();
         var webLinks = new List<string>();
 
-        List<Func<PortalSuite, PortalEnvironmentSuite?>> envFuncs = [];
 
-        if (Dev)
-            envFuncs.Add(p => p.Dev);
-        if (QA)
-            envFuncs.Add(p => p.QA);
-        if (UT)
-            envFuncs.Add(p => p.UT);
-        if (Prod)
-            envFuncs.Add(p => p.Prod);
-
-        void Add(string? link, List<string>? links)
+        void _Add(string? link, List<string>? links)
         {
             if (string.IsNullOrWhiteSpace(link))
                 return;
 
-            links ??= webLinks;
-            links.Add(link);
+            (links ?? webLinks).Add(link);
         }
-        void AddIf(bool test, string? link, List<string>? links = null)
-        {
-            if (!test)
-                return;
 
-            Add(link, links);
-        }
-        void AddUniqueIf(bool test, string? link, List<string>? links = null)
+        void AddIf(bool test, string? link, List<string>? links = null)
         {
             if (!test)
                 return;
@@ -325,46 +340,58 @@ public class ResultParser
             if (links.Contains(link!))
                 return;
 
-            Add(link, links);
+            _Add(link, links);
         }
 
-        foreach (var envFunc in envFuncs)
+        void AddPortalStringSuiteIf(bool test, PortalStringSuite? suite)
         {
-            foreach (var suite in ToolSuites)
+            if (!test || suite == null)
+                return;
+
+            AddIf(UseDev, suite.Dev);
+            AddIf(UseQA, suite.QA);
+            AddIf(UseUT, suite.UT);
+            AddIf(UseProd, suite.Prod);
+
+        }
+
+        foreach (var suite in UsedToolSuites)
+        {
+            AddIf(UseFolder, suite.Folder, fileLinks);
+            AddIf(UseSln, suite.Solution, fileLinks);
+            AddIf(UseRepo, suite.DevOps.Repo);
+            AddIf(UseCommits, suite.DevOps.Commits);
+            AddIf(UsePushes, suite.DevOps.Pushes);
+            AddIf(UseBranches, suite.DevOps.Branches);
+            AddIf(UseTags, suite.DevOps.Tags);
+            AddIf(UsePullRequests, suite.DevOps.PullRequests);
+
+            if (UsePipelines && suite.DevOps.Pipelines != null)
             {
-                PortalEnvironmentSuite env = envFunc(suite.Portal)!;
-                if (env is null)
-                    continue;
-
-
-                AddUniqueIf(Folder, suite.Folder, fileLinks);
-                AddUniqueIf(Sln, suite.Solution, fileLinks);
-                AddUniqueIf(Repo, suite.DevOps.Repo);
-                AddUniqueIf(Commits, suite.DevOps.Commits);
-                AddUniqueIf(Pushes, suite.DevOps.Pushes);
-                AddUniqueIf(Branches, suite.DevOps.Branches);
-                AddUniqueIf(Tags, suite.DevOps.Tags);
-                AddUniqueIf(PullRequests, suite.DevOps.PullRequests);
-
-                AddIf(KeyVault, env.KeyVault);
-                AddIf(AppInsights, env.AppInsights);
-                AddIf(Api, env.Apps.Api);
-                AddIf(Web, env.Apps.Web);
-                AddIf(Handlers, env.Apps.Handlers);
-                AddIf(Fmp, env.Apps.FailedMessageHandlers);
-                AddIf(Functions, env.Apps.Functions);
-                AddIf(SqlServer, env.SqlServer);
-                AddIf(SqlDatabase, env.SqlDatabase);
-                AddIf(Storage, env.Storage);
+                AddIf(UseDev, suite.DevOps.Pipelines.Dev_Gated);
+                AddIf(UseQA, suite.DevOps.Pipelines.QA_CI);
+                AddIf(UseUT || UseProd, suite.DevOps.Pipelines.UT_Prod_Release);
             }
+
+            if (UseReleases && suite.DevOps.Releases != null)
+            {
+                AddIf(UseDev, suite.DevOps.Releases.Dev);
+                AddIf(UseQA, suite.DevOps.Releases.QA);
+                AddIf(UseUT || UseProd, suite.DevOps.Releases.UT_Prod);
+            }
+
+            AddPortalStringSuiteIf(UseKeyVault, suite.Portal.KeyVault);
+            AddPortalStringSuiteIf(UseAppInsights, suite.Portal.AppInsights);
+            AddPortalStringSuiteIf(UseApi, suite.Portal.Apps.Api);
+            AddPortalStringSuiteIf(UseWeb, suite.Portal.Apps.Web);
+            AddPortalStringSuiteIf(UseHandlers, suite.Portal.Apps.Handlers);
+            AddPortalStringSuiteIf(UseFmp, suite.Portal.Apps.FailedMessageHandlers);
+            AddPortalStringSuiteIf(UseFunctions, suite.Portal.Apps.Functions);
+            AddPortalStringSuiteIf(UseSqlServer, suite.Portal.SqlServer);
+            AddPortalStringSuiteIf(UseSqlDatabase, suite.Portal.SqlDatabase);
+            AddPortalStringSuiteIf(UseStorage, suite.Portal.Storage);
         }
 
         return (fileLinks, webLinks);
-    }
-
-    private static bool TryGetToolsuite(string parsedToolName, out ToolSuite? toolSuite)
-    {
-        toolSuite = AzureSpreadsheet.Instance.ToolSuites.Where(x => x.ToolNameSearch == parsedToolName).FirstOrDefault();
-        return toolSuite != default;
     }
 }

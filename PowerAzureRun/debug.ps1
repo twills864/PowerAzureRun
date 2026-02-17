@@ -7,7 +7,7 @@ Set-Location $PSScriptRoot
 powershell {
 	param($dir)
 
-	$maxRetries = 20
+	$maxRetries = 5
 	$attempt = 0
 	$success = $false
 
@@ -24,7 +24,7 @@ powershell {
 			# Kill PowerToys
 			Start-Job { Stop-Process -Name PowerToys* } | Wait-Job > $null
 
-			Start-Sleep -Milliseconds 100
+			Start-Sleep -Milliseconds 16
 
 			$ptPath = Join-Path $env:LOCALAPPDATA 'PowerToys'
 			$projectName = 'PowerAzureRun'
@@ -35,14 +35,12 @@ powershell {
 			$files = @(
 				"Community.PowerToys.Run.Plugin.$safeProjectName.deps.json",
 				"Community.PowerToys.Run.Plugin.$safeProjectName.dll",
-				"../../../../../AzureConfigParser/bin/Debug/net9.0/AzureConfigParser.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/DocumentFormat.OpenXml.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/DocumentFormat.OpenXml.Framework.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/SixLabors.Fonts.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/ClosedXML.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/ClosedXML.Parser.dll"
+				"../../../../../AzureConfigParser/bin/Debug/net9.0-windows/AzureConfigParser.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Newtonsoft.Json.dll"
 				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Autypo.dll"
 				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Levenshtypo.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Wox.Plugin.dll"
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/PowerToys.Settings.UI.Lib.dll"
 				'plugin.json',
 				'Images'
 				"$safeProjectName.Shared.dll"
@@ -66,11 +64,12 @@ powershell {
 			{
 				Write-Host "All retries exhausted." -ForegroundColor Red
 				Write-Host $_
+				(New-Object -ComObject WScript.Shell).Popup($_)
 
-				$_filePath = Join-Path $dest $files[0]
-				$fileLocksmithExe = Join-Path $env:LOCALAPPDATA 'PowerToys\WinUI3Apps\PowerToys.FileLocksmithUI.exe'
+				#$_filePath = Join-Path $dest $files[0]
+				#$fileLocksmithExe = Join-Path $env:LOCALAPPDATA 'PowerToys\WinUI3Apps\PowerToys.FileLocksmithUI.exe'
 
-				Start-Process -FilePath $fileLocksmithExe -ArgumentList @($_filePath)
+				#Start-Process -FilePath $fileLocksmithExe -ArgumentList @($_filePath)
 			}
 		}
 	}

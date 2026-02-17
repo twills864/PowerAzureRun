@@ -12,8 +12,6 @@ public class AutoCompleteTests
     public static void ClassInit(TestContext testContext)
     {
         // This method is called once for the test class, before any tests of the class are run.
-
-        Plugin = ParPlugin.InitForTests();
         Autocomplete = new AutoCompleteHelper(GetAutucompleteSource());
     }
 
@@ -80,13 +78,13 @@ public class AutoCompleteTests
 
         AssertQueryReturns("o", ["OldSchooler"]);
 
-        AssertQueryReturns("p", ["prod", "pullrequests", "pushes"]);
+        AssertQueryReturns("p", ["prod", "pipelines", "pullrequests", "pushes"]);
         AssertQueryReturns("pu", ["pullrequests", "pushes"]);
 
         AssertQueryReturns("q", ["qa"]);
 
 
-        AssertQueryReturns("r", ["repo"]);
+        AssertQueryReturns("r", ["releases", "repo"]);
 
 
         AssertQueryReturns("s", ["ShakeZuler", "sln", "sqlDatabase", "sqlServer", "storage"]);
@@ -115,7 +113,7 @@ public class AutoCompleteTests
     }
 
 
-    internal static ParPlugin Plugin { get; private set; } = null!;
+
     internal static AutoCompleteHelper Autocomplete { get; private set; } = null!;
     private static List<string> GetAutucompleteSource() // List<ToolSuite> tools
     {
@@ -135,6 +133,8 @@ public class AutoCompleteTests
             "branches",
             "tags",
             "pullrequests",
+            "pipelines",
+            "releases",
 
             "keyvault",
             "appinsights",

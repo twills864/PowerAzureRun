@@ -20,7 +20,7 @@ public sealed class PortalStringTests
     }
 
     [TestMethod]
-    public void TestSpreadsheetParsing()
+    public void TestParsing()
     {
         var Base = new PortalString("https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyResourceGroup/providers/Microsoft.KeyVault/vaults/dev-myorg-mytool-kv/secrets");
 

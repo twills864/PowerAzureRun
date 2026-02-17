@@ -5,8 +5,6 @@ VisualStudioVersion = 17.14.36717.8
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzureConfigParser", "AzureConfigParser\AzureConfigParser.csproj", "{FBAEDBD1-5E37-4B4E-B8C0-AEA0EA794B67}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AzureConfigParser.DevTest", "AzureConfigParser.DevTest\AzureConfigParser.DevTest.csproj", "{6B831B0C-AC0C-4DF6-9443-BCE9F25E99F1}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowerAzureRun", "PowerAzureRun\PowerAzureRun.csproj", "{E864A623-A38F-461C-B23A-61A75D71CBA8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowerAzureRun.Shared", "PowerAzureRun.Shared\PowerAzureRun.Shared.csproj", "{F8CCBFF8-CE44-498A-A2FE-B05437A7C5D2}"
@@ -23,10 +21,6 @@ Global
 		{FBAEDBD1-5E37-4B4E-B8C0-AEA0EA794B67}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FBAEDBD1-5E37-4B4E-B8C0-AEA0EA794B67}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FBAEDBD1-5E37-4B4E-B8C0-AEA0EA794B67}.Release|Any CPU.Build.0 = Release|Any CPU
-		{6B831B0C-AC0C-4DF6-9443-BCE9F25E99F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{6B831B0C-AC0C-4DF6-9443-BCE9F25E99F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{6B831B0C-AC0C-4DF6-9443-BCE9F25E99F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{6B831B0C-AC0C-4DF6-9443-BCE9F25E99F1}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E864A623-A38F-461C-B23A-61A75D71CBA8}.Debug|Any CPU.ActiveCfg = Debug|x64
 		{E864A623-A38F-461C-B23A-61A75D71CBA8}.Debug|Any CPU.Build.0 = Debug|x64
 		{E864A623-A38F-461C-B23A-61A75D71CBA8}.Release|Any CPU.ActiveCfg = Release|x64

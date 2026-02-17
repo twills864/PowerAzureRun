@@ -9,8 +9,6 @@ public class ResultTests
     public static void ClassInit(TestContext testContext)
     {
         // This method is called once for the test class, before any tests of the class are run.
-
-        ParPlugin.InitForTests();
     }
 
     [TestMethod]

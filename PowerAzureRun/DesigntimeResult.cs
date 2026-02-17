@@ -6,7 +6,6 @@ global using Result = Community.PowerToys.Run.Plugin.PowerAzureRun.DesignTimeRes
 global using Result = Wox.Plugin.Result;
 #endif
 
-using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 using System.Text.Json.Serialization;
 using System.Windows;
 using Wox.Plugin;

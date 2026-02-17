@@ -1,9 +1,9 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 
-namespace AzureConfigParser.DevTest;
+namespace PowerAzureRun.Shared.Util;
 
-internal static class RandomUtil
+public static class RandomUtil
 {
     public static Guid ToGuid(object o) => ToGuid(o.ToString());
     public static Guid ToGuid(string str)
@@ -15,18 +15,18 @@ internal static class RandomUtil
     }
 
     // [1, 99]
-    public static int ToNumberHash99(string propertyName)
+    public static int ToHash99(string str)
     {
-        int hashCode = ToNumberHashIntMax(propertyName);
+        int hashCode = ToHashMax(str);
         return (hashCode % 99) + 1;
     }
 
     // [0, int.MaxValue]
-    public static int ToNumberHashIntMax(string propertyName)
+    public static int ToHashMax(string str)
     {
         int hashCode = -1364834216;
-        for (int i = 0; i < propertyName.Length; i++)
-            hashCode = hashCode * -1521134295 + propertyName[i].GetHashCode();
+        for (int i = 0; i < str.Length; i++)
+            hashCode = hashCode * -1521134295 + str[i].GetHashCode();
 
         return Math.Abs(hashCode);
     }

@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Windows;
 
 namespace PowerAzureRun.Shared.Util;
 
@@ -150,6 +151,61 @@ public static class StringUtil
             end = input.Length;
 
         return input[start..end];
+    }
+    #endregion
+
+
+
+    #region Salvaged from DbStringUtil
+    public static string ToLowercaseDashed(string input)
+    {
+        var sb = new StringBuilder(input.Length * 2);
+
+        sb.Append(char.ToLowerInvariant(input[0]));
+        for (int i = 1; i < input.Length; i++)
+        {
+            char c = input[i];
+            if (!char.IsUpper(c))
+                sb.Append(c);
+            else
+            {
+                sb.Append('-');
+                sb.Append(char.ToLowerInvariant(c));
+            }
+        }
+
+        return sb.ToString();
+    }
+    //public static string SetClipboard(object serializeMeCapn, Formatting formatting = Formatting.Indented)
+    //{
+    //    var settings = new JsonSerializerSettings
+    //    {
+    //        ContractResolver = new IgnoreRootParentContractResolver(),
+    //        Converters = { new PortalStringJsonConverter() }
+    //    };
+    //    var serialized = JsonConvert.SerializeObject(serializeMeCapn, formatting, settings);
+    //    SetClipboard(serialized);
+    //    return serialized;
+    //}
+    public static void SetClipboard(string serialized)
+    {
+        var staThread = new Thread(() =>
+        {
+            try
+            {
+                Clipboard.SetText(serialized);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debugger.Break();
+                throw;
+            }
+        });
+
+        staThread.SetApartmentState(ApartmentState.STA);
+        staThread.IsBackground = true;
+        staThread.Start();
+        staThread.Join();
     }
     #endregion
 }
