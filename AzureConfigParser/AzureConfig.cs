@@ -104,7 +104,8 @@ public static class AzureConfig
     /// To patch it, give the debugger a dummy variable while the actual load is taking place.
     /// </summary>
     private static Config? _bootstrap = null;
-    private static Lazy<Config> _instance = new Lazy<Config>(() =>
+    private static Lazy<Config> _instance = new Lazy<Config>(LoadConfig);
+    private static Config LoadConfig()
     {
         _bootstrap = new Config()
         {
@@ -113,15 +114,17 @@ public static class AzureConfig
         };
         try
         {
-            string configPath = GetConfigPath();
-            return Parse(configPath);
+            LoadedConfigPath = GetConfigPath();
+            return Parse(LoadedConfigPath);
         }
         finally
         {
             _bootstrap = null;
         }
-    });
+    }
+    public static void ReloadConfig() => _instance = new Lazy<Config>(LoadConfig);
 
+    public static string LoadedConfigPath { get; private set; } = null!;
     private static string GetConfigPath()
     {
         string currentDirPath = Directory.GetCurrentDirectory();

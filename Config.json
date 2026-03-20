@@ -48,6 +48,12 @@
             "__UT": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/UT-MyTool/providers/Microsoft.Web/sites/ut-myorg-mytool-web/appServices",
             "Prod": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Prod-MyTool/providers/Microsoft.Web/sites/prod-myorg-mytool-web/appServices"
           },
+      "Url": {
+            "_Dev": "https://dev-myorg.myapp.azurewebsites.net/index",
+            "__QA": "https://qa-myorg.myapp.azurewebsites.net/index",
+            "__UT": "https://ut-myorg.myapp.azurewebsites.net/index",
+            "Prod": "https://prod-myorg.myapp.azurewebsites.net/index"
+          },
           "Handlers": {
             "_Dev": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-handlers/appServices",
             "__QA": "https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/QA-MyTool/providers/Microsoft.Web/sites/qa-myorg-mytool-handlers/appServices",

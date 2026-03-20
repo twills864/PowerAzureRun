@@ -94,6 +94,11 @@ public class PortalSuite
         public PortalStringSuite? Web { get; set; }
 
         /// <summary>
+        /// <example><code>https://dev-myorg-myapp.azurewebsites.net/index</code></example>
+        /// </summary>
+        public PortalStringSuite? Url { get; set; }
+
+        /// <summary>
         /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-handlers/appServices</code></example>
         /// </summary>
         public PortalStringSuite? Handlers { get; set; }
@@ -112,6 +117,7 @@ public class PortalSuite
         {
             yield return Api;
             yield return Web;
+            yield return Url;
             yield return Handlers;
             yield return FailedMessageHandlers;
             yield return Functions;
@@ -136,6 +142,7 @@ public class PortalSuite
                 {
                     (Api, "Api"),
                     (Web, "Web"),
+                    (Url, "Url"),
                     (Handlers, "Handlers"),
                     (FailedMessageHandlers, "FMP"),
                     (Functions, "Functions"),

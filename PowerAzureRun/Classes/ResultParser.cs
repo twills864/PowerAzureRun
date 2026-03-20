@@ -11,6 +11,9 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 
 public class ResultParser
 {
+    public bool UsePluginReload { get; set; }
+    public bool UsePluginConfig { get; set; }
+
     public bool UseDev { get; set; }
     public bool UseQA { get; set; }
     public bool UseUT { get; set; }
@@ -32,6 +35,7 @@ public class ResultParser
     public bool UseAppInsights { get; set; }
     public bool UseApi { get; set; }
     public bool UseWeb { get; set; }
+    public bool UseUrl { get; set; }
     public bool UseHandlers { get; set; }
     public bool UseFmp { get; set; }
     public bool UseFunctions { get; set; }
@@ -58,15 +62,16 @@ public class ResultParser
     public bool HasEnv => UseDev || UseQA || UseUT || UseProd;
     public bool HasTool => UsedToolSuites.Any();
 
+    public bool HasStaticAction => UsePluginConfig || UsePluginReload;
     public bool HasLocalAction => UseFolder || UseSln;
     public bool HasDevOpsAction => UseRepo || UseCommits || UsePushes || UseBranches || UseTags || UsePullRequests || UsePipelines || UseReleases;
-    public bool HasPortalAction => UseKeyVault || UseAppInsights || UseApi || UseWeb || UseHandlers || UseFmp || UseFunctions
+    public bool HasPortalAction => UseKeyVault || UseAppInsights || UseApi || UseWeb || UseUrl || UseHandlers || UseFmp || UseFunctions
         || UseSqlServer || UseSqlDatabase || UseStorage;
     public bool HasAction => HasLocalAction || HasDevOpsAction || HasPortalAction;
 
 
     public bool NeedsEnv => HasPortalAction || UsePipelines || UseReleases;
-    public bool IsValid => HasTool && HasAction && ErrorMessages is null
+    public bool IsValid => HasStaticAction ? true : HasTool && HasAction && ErrorMessages is null
         && (!NeedsEnv || HasEnv);
 
 
@@ -99,7 +104,12 @@ public class ResultParser
 
         foreach (string term in split)
         {
-            if (term == "dev")
+            if (term == "plugin_reload")
+                parsed.UsePluginReload = true;
+            if (term == "plugin_config")
+                parsed.UsePluginConfig = true;
+
+            else if (term == "dev")
                 parsed.UseDev = true;
             else if (term == "qa")
                 parsed.UseQA = true;
@@ -138,6 +148,8 @@ public class ResultParser
                 parsed.UseApi = true;
             else if (term == "web")
                 parsed.UseWeb = true;
+            else if (term == "url")
+                parsed.UseUrl = true;
             else if (term == "handlers")
                 parsed.UseHandlers = true;
             else if (term == "fmp")
@@ -176,23 +188,32 @@ public class ResultParser
     public async Task OpenLinksAsync()
     {
         (List<string> fileLinks, List<string> webLinks) = GetLinksToOpen();
-        if (!fileLinks.Any() && !webLinks.Any())
+        if (!HasStaticAction && !fileLinks.Any() && !webLinks.Any())
         {
             MessageBox.Show("No links found.", "PowerAzureRun Error", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 
-        string joined = string.Join("\r\n\r\n", fileLinks.Concat(webLinks));
-
 #if DEBUG
-        Clipboard.SetText(joined);
+        string joined = string.Join("\r\n\r\n", fileLinks.Concat(webLinks).Concat(UsePluginConfig ? [AzureConfig.LoadedConfigPath] : []));
+        if (!string.IsNullOrWhiteSpace(joined)) // Could just be plugin_reload
+        {
+            Clipboard.SetText(joined);
 
-        if (MessageBox.Show(joined, "[DEBUG] Opening:", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.OK) == MessageBoxResult.Cancel)
-            return;
+            if (MessageBox.Show(joined, "[DEBUG] Opening:", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.OK) == MessageBoxResult.Cancel)
+                return;
+        }
 #endif
 
-        await OpenFileLinks();
+        if (UsePluginReload)
+        {
+            AzureConfig.ReloadConfig();
+            MessageBox.Show("Config reloaded 😊", "[PowerAzureRun]", MessageBoxButton.OK, MessageBoxImage.None);
+            return;
+        }
+
         await OpenWebLinks();
+        await OpenFileLinks();
 
         async Task OpenFileLinks()
         {
@@ -205,6 +226,23 @@ public class ResultParser
                     {
                         FileName = link,
                         UseShellExecute = true
+                    });
+                }
+                catch (Exception ex)
+                {
+                    ex.Show();
+                }
+            }
+
+            // Open explorer to config, if applicable
+            if (UsePluginConfig)
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "explorer.exe",
+                        Arguments = $"/select,\"{AzureConfig.LoadedConfigPath}\""
                     });
                 }
                 catch (Exception ex)
@@ -240,9 +278,14 @@ public class ResultParser
 
         async Task OpenWebLinks()
         {
+            if (!webLinks.Any())
+                return;
+
+            string newWindow = webLinks.Count > 1 ? "--new-window " : "";
+
             if (AzureConfig.UrlDelayMs == 0)
             {
-                var args = new StringBuilder("--new-window ");
+                var args = new StringBuilder(newWindow);
 
                 foreach (var link in webLinks)
                     args.Append('"').Append(TransformLink(link)).Append("\" ");
@@ -263,8 +306,6 @@ public class ResultParser
             }
             else
             {
-                string newWindow = "--new-window ";
-
                 for (int i = 0; i < webLinks.Count; i++)
                 {
                     string? link = webLinks[i];
@@ -352,7 +393,6 @@ public class ResultParser
             AddIf(UseQA, suite.QA);
             AddIf(UseUT, suite.UT);
             AddIf(UseProd, suite.Prod);
-
         }
 
         foreach (var suite in UsedToolSuites)
@@ -384,6 +424,7 @@ public class ResultParser
             AddPortalStringSuiteIf(UseAppInsights, suite.Portal.AppInsights);
             AddPortalStringSuiteIf(UseApi, suite.Portal.Apps.Api);
             AddPortalStringSuiteIf(UseWeb, suite.Portal.Apps.Web);
+            AddPortalStringSuiteIf(UseUrl, suite.Portal.Apps.Url);
             AddPortalStringSuiteIf(UseHandlers, suite.Portal.Apps.Handlers);
             AddPortalStringSuiteIf(UseFmp, suite.Portal.Apps.FailedMessageHandlers);
             AddPortalStringSuiteIf(UseFunctions, suite.Portal.Apps.Functions);

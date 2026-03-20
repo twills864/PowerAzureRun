@@ -71,7 +71,7 @@ public class ResultParserTests
     [TestMethod]
     public void TestBigParse()
     {
-        bool found = TryParse("dev qa ut prod backscratcher catremover folder sln repo commits pushes branches tags pullrequests pipelines releases keyvault appinsights api web handlers fmp functions sqlserver sqldatabase storage", out ResultParser parsed);
+        bool found = TryParse("dev qa ut prod backscratcher catremover folder sln repo commits pushes branches tags pullrequests pipelines releases keyvault appinsights api web url handlers fmp functions sqlserver sqldatabase storage", out ResultParser parsed);
         Assert.IsTrue(found);
         Assert.IsTrue(parsed.HasEnv);
         Assert.IsTrue(parsed.HasTool);
@@ -98,6 +98,7 @@ public class ResultParserTests
         Assert.IsTrue(parsed.UseAppInsights);
         Assert.IsTrue(parsed.UseApi);
         Assert.IsTrue(parsed.UseWeb);
+        Assert.IsTrue(parsed.UseUrl);
         Assert.IsTrue(parsed.UseHandlers);
         Assert.IsTrue(parsed.UseFmp);
         Assert.IsTrue(parsed.UseFunctions);
@@ -146,6 +147,7 @@ public class ResultParserTests
             webLinks.AddRange(tool.Portal.AppInsights!.AllEnvironmentStrings().Select(x => x!.Url)!);
             webLinks.AddRange(tool.Portal.Apps.Api!.AllEnvironmentStrings().Select(x => x!.Url)!);
             webLinks.AddRange(tool.Portal.Apps.Web!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Portal.Apps.Url!.AllEnvironmentStrings().Select(x => x!.Url)!);
             webLinks.AddRange(tool.Portal.Apps.Handlers!.AllEnvironmentStrings().Select(x => x!.Url)!);
             webLinks.AddRange(tool.Portal.Apps.FailedMessageHandlers!.AllEnvironmentStrings().Select(x => x!.Url)!);
             webLinks.AddRange(tool.Portal.Apps.Functions!.AllEnvironmentStrings().Select(x => x!.Url)!);
@@ -182,6 +184,7 @@ public class ResultParserTests
             ("appinsights", r => r.UseAppInsights, t => (t.Portal.AppInsights!.AllUrls(), false)),
             ("api", r => r.UseApi, t => (t.Portal.Apps.Api!.AllUrls(), false)),
             ("web", r => r.UseWeb, t => (t.Portal.Apps.Web!.AllUrls(), false)),
+            ("url", r => r.UseUrl, t => (t.Portal.Apps.Url!.AllUrls(), false)),
             ("handlers", r => r.UseHandlers, t => (t.Portal.Apps.Handlers!.AllUrls(), false)),
             ("fmp", r => r.UseFmp, t => (t.Portal.Apps.FailedMessageHandlers!.AllUrls(), false)),
             ("functions", r => r.UseFunctions, t => (t.Portal.Apps.Functions!.AllUrls(), false)),

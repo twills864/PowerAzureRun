@@ -45,6 +45,9 @@ public class AutoCompleteHelper
     }
 
     private static readonly string[] SearchWords = [
+        "plugin_reload", // Reload the configuration
+        "plugin_config", // Open the config of this plugin
+
         "dev",
         "qa",
         "ut",
@@ -66,6 +69,7 @@ public class AutoCompleteHelper
         "api",
         "appinsights",
         "web",
+        "url",
         "handlers",
         "fmp",
         "functions",
