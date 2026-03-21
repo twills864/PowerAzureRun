@@ -89,6 +89,11 @@ public class PortalSuite
         public PortalStringSuite? Api { get; set; }
 
         /// <summary>
+        /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.ApiManagement/service/dev-myorg-mytool-apim/overview</code></example>
+        /// </summary>
+        public PortalStringSuite? Apim { get; set; }
+
+        /// <summary>
         /// <example><code>https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/Dev-MyTool/providers/Microsoft.Web/sites/dev-myorg-mytool-web/appServices</code></example>
         /// </summary>
         public PortalStringSuite? Web { get; set; }
@@ -116,6 +121,7 @@ public class PortalSuite
         public IEnumerable<PortalStringSuite?> GetAllApps()
         {
             yield return Api;
+            yield return Apim;
             yield return Web;
             yield return Url;
             yield return Handlers;
@@ -141,6 +147,7 @@ public class PortalSuite
             var notNullNames = new (PortalStringSuite? portal, string name)[]
                 {
                     (Api, "Api"),
+                    (Apim, "Apim"),
                     (Web, "Web"),
                     (Url, "Url"),
                     (Handlers, "Handlers"),

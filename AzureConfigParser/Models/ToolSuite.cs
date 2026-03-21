@@ -136,6 +136,7 @@ public class ToolSuite
                     return new AppSuite()
                     {
                         Api = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{my_tool}-api/appServices"),
+                        Apim = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.ApiManagement/service/{{env}}-myorg-{my_tool}-apim/overview"),
                         Web = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{my_tool}-web/appServices"),
                         Url = PortalStringSuite($"https://{{env}}-myorg-{my_tool}.azurewebsites.net/index"),
                         Handlers = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{my_tool}-handlers/appServices"),

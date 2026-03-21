@@ -34,6 +34,7 @@ public class ResultParser
     public bool UseKeyVault { get; set; }
     public bool UseAppInsights { get; set; }
     public bool UseApi { get; set; }
+    public bool UseApim { get; set; }
     public bool UseWeb { get; set; }
     public bool UseUrl { get; set; }
     public bool UseHandlers { get; set; }
@@ -65,7 +66,7 @@ public class ResultParser
     public bool HasStaticAction => UsePluginConfig || UsePluginReload;
     public bool HasLocalAction => UseFolder || UseSln;
     public bool HasDevOpsAction => UseRepo || UseCommits || UsePushes || UseBranches || UseTags || UsePullRequests || UsePipelines || UseReleases;
-    public bool HasPortalAction => UseKeyVault || UseAppInsights || UseApi || UseWeb || UseUrl || UseHandlers || UseFmp || UseFunctions
+    public bool HasPortalAction => UseKeyVault || UseAppInsights || UseApi || UseApim || UseWeb || UseUrl || UseHandlers || UseFmp || UseFunctions
         || UseSqlServer || UseSqlDatabase || UseStorage;
     public bool HasAction => HasLocalAction || HasDevOpsAction || HasPortalAction;
 
@@ -146,6 +147,8 @@ public class ResultParser
                 parsed.UseAppInsights = true;
             else if (term == "api")
                 parsed.UseApi = true;
+            else if (term == "apim")
+                parsed.UseApim = true;
             else if (term == "web")
                 parsed.UseWeb = true;
             else if (term == "url")
@@ -423,6 +426,7 @@ public class ResultParser
             AddPortalStringSuiteIf(UseKeyVault, suite.Portal.KeyVault);
             AddPortalStringSuiteIf(UseAppInsights, suite.Portal.AppInsights);
             AddPortalStringSuiteIf(UseApi, suite.Portal.Apps.Api);
+            AddPortalStringSuiteIf(UseApim, suite.Portal.Apps.Apim);
             AddPortalStringSuiteIf(UseWeb, suite.Portal.Apps.Web);
             AddPortalStringSuiteIf(UseUrl, suite.Portal.Apps.Url);
             AddPortalStringSuiteIf(UseHandlers, suite.Portal.Apps.Handlers);

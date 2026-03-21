@@ -56,7 +56,7 @@ public class AutoCompleteTests
     [TestMethod]
     public void TestComplete_Basic()
     {
-        AssertQueryReturns("a", ["api", "appinsights"]);
+        AssertQueryReturns("a", ["api", "apim", "appinsights"]);
 
         AssertQueryReturns("b", ["BackScratcher", "branches"]);
 
@@ -93,7 +93,7 @@ public class AutoCompleteTests
 
         AssertQueryReturns("t", ["tags"]);
 
-        AssertQueryReturns("u", ["ut"]);
+        AssertQueryReturns("u", ["url", "ut"]);
 
         AssertQueryReturns("w", ["web"]);
     }
@@ -139,7 +139,9 @@ public class AutoCompleteTests
             "keyvault",
             "appinsights",
             "api",
+            "apim",
             "web",
+            "url",
             "handlers",
             "fmp",
             "functions",
