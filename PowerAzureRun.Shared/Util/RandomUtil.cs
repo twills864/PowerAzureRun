@@ -5,20 +5,23 @@ namespace PowerAzureRun.Shared.Util;
 
 public static class RandomUtil
 {
-    public static Guid ToGuid(object o) => ToGuid(o.ToString());
-    public static Guid ToGuid(string str)
+    public static Guid ToGuid(object o) => ToGuid(o?.ToString());
+    public static Guid ToGuid(string? str)
     {
+        if (str is null)
+            return Guid.Empty;
+
         var bytes = Encoding.UTF8.GetBytes(str);
         var hash = MD5.HashData(bytes);
         var guid = new Guid(hash);
         return guid;
     }
 
-    // [1, 99]
-    public static int ToHash99(string str)
+    // [min, maxInclusive]
+    public static int ToHashRange(string str, int min, int maxInclusive)
     {
         int hashCode = ToHashMax(str);
-        return 1 + (hashCode % 99);
+        return min + (hashCode % (1+maxInclusive));
     }
 
     // [0, int.MaxValue]
@@ -28,6 +31,6 @@ public static class RandomUtil
         for (int i = 0; i < str.Length; i++)
             hashCode = hashCode * -1521134295 + str[i].GetHashCode();
 
-        return Math.Abs(hashCode);
+        return hashCode & 0x7FFFFFFF; // Make off the signed bit
     }
 }
