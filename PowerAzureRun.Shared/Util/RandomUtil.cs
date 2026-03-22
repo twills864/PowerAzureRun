@@ -18,7 +18,7 @@ public static class RandomUtil
     public static int ToHash99(string str)
     {
         int hashCode = ToHashMax(str);
-        return (hashCode % 99) + 1;
+        return 1 + (hashCode % 99);
     }
 
     // [0, int.MaxValue]

@@ -24,12 +24,13 @@ public class ToolSuite
     /// <summary>
     /// <example><code>C:/Users/me/source/repos/MyTool/MyOrg.MyProject.MyTool</code></example>
     /// </summary>
-    [JsonProperty("__Folder")]
+    [JsonProperty("__Folder"), JsonConverter(typeof(LinkCoupler.CoupledStringConverter))]
     public string Folder { get; set; }
 
     /// <summary>
     /// <example><code>C:/Users/me/source/repos/MyTool/MyOrg.MyProject.MyTool/MyOrg.MyProject.MyTool.sln</code></example>
     /// </summary>
+    [JsonConverter(typeof(LinkCoupler.CoupledStringConverter))]
     public string Solution { get; set; }
 
     public DevOpsSuite DevOps { get; set; }
@@ -62,12 +63,13 @@ public class ToolSuite
                 if (!randomizeNumbers)
                     return defaultIfNotRandomized;
 
-                return RandomUtil.ToHashMax($"{MyTool}{salt}");
+                return 100 + (RandomUtil.ToHashMax($"{MyTool}{salt}") % 999);
             }
 
             ToolSuite suite = new ToolSuite()
             {
                 ToolName = toolName,
+                IsEnabled = DebugUtil.IsDebug,
 
                 Folder = $"C:/Users/me/source/repos/{MyTool}/MyOrg.{MyTool}",
                 Solution = $"C:/Users/me/source/repos/{MyTool}/MyOrg.{MyTool}/{MyTool}.sln",
@@ -87,13 +89,19 @@ public class ToolSuite
                     Releases = Releases(),
                 };
 
+                string Couple(string format)
+                {
+                    var range = Enumerable.Range(1, 3).Select(i => format.Replace("{i}", i.ToString()));
+                    return LinkCoupler.Couple(range);
+                }
+
                 DevOpsPipelineStringSuite Pipelines()
                 {
                     return new DevOpsPipelineStringSuite()
                     {
-                        Dev_Gated = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_build?definitionId={HashMyTool("devPipeline", 123)}",
+                        Dev_Gated = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_build?definitionId={HashMyTool("qaPipeline", 123)}",
                         QA_CI = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_build?definitionId={HashMyTool("qaPipeline", 456)}",
-                        UT_Prod_Release = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_build?definitionId={HashMyTool("utprodPipeline", 789)}",
+                        UT_Prod_Release = Couple($"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_build?definitionId={{i}}{{i}}{{i}}"),
                     };
                 }
 
@@ -101,9 +109,9 @@ public class ToolSuite
                 {
                     return new DevOpsReleaseStringSuite()
                     {
-                        Dev = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=mine&definitionId={HashMyTool("devRelease", 123)}",
+                        Dev = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=mine&definitionId={HashMyTool("utprodRelease", 123)}",
                         QA = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=mine&definitionId={HashMyTool("qaRelease", 456)}",
-                        UT_Prod = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=mine&definitionId={HashMyTool("utprodRelease", 789)}",
+                        UT_Prod = Couple($"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=mine&definitionId={{i}}{{i}}{{i}}"),
                     };
                 }
             }
@@ -112,22 +120,34 @@ public class ToolSuite
             {
                 return new PortalSuite()
                 {
+                    AppInsights = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.Insights/components/{{env}}-myorg-{my_tool}-applicationinsights{{i}}/overview", true),
                     KeyVault = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.KeyVault/vaults/{{env}}-myorg-{my_tool}-kv/secrets"),
-                    AppInsights = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.Insights/components/{{env}}-myorg-{my_tool}-applicationinsights/overview"),
                     Apps = AppSuite(),
                     SqlServer = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.Sql/servers/{{env}}myorg{mytool}sql/overview"),
                     SqlDatabase = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.Sql/servers/{{env}}myorg{mytool}sql/databases/{{Env}}MyOrg{MyTool}SQL/overview"),
                     Storage = PortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{MyTool}/providers/Microsoft.Storage/storageAccounts/{{env}}myorg{mytool}storage/containersList"),
                 };
 
-                PortalStringSuite PortalStringSuite(string format)
+                PortalStringSuite PortalStringSuite(string format, bool coupleProd = false)
                 {
+                    PortalString prod;
+                    string prodFormat = format.Replace("{Env}", "Prod").Replace("{env}", "prod")!;
+
+                    if (!coupleProd)
+                        prod = prodFormat.Replace("{i}", "")!;
+                    else
+                    {
+                        var range = Enumerable.Range(1, 3).Select(i => prodFormat.Replace("{i}", i.ToString()));
+                        prod = PortalString.FromMultiple(range);
+                    }
+
+                    format = format.Replace("{i}", "");
                     return new PortalStringSuite()
                     {
                         Dev = format.Replace("{Env}", "Dev").Replace("{env}", "dev"),
                         QA = format.Replace("{Env}", "QA").Replace("{env}", "qa"),
                         UT = format.Replace("{Env}", "UT").Replace("{env}", "ut"),
-                        Prod = format.Replace("{Env}", "Prod").Replace("{env}", "prod"),
+                        Prod = prod,
                     };
                 }
 

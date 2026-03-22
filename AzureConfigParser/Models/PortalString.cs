@@ -18,7 +18,11 @@ public class PortalString
         private set
         {
             url = value;
-            UrlSplit = (url is null) ? NullSplit : url.Split("/", StringSplitOptions.RemoveEmptyEntries);
+            if (url is null)
+                return;
+
+            string first = LinkCoupler.FirstDecoupledLink(url);
+            UrlSplit = first.Split("/", StringSplitOptions.RemoveEmptyEntries);
         }
     }
 
@@ -37,21 +41,20 @@ public class PortalString
     /// [11] = dev-myorg-mytool-kv ✨
     /// [12] = secrets ✨ (optional)
     /// </code></example></summary>
-    private string?[] UrlSplit { get; set; } = NullSplit;
+    private string[] UrlSplit { get; set; } = NullSplit;
 
 
     private static readonly string[] NullSplit = Enumerable.Repeat<string>(null!, 13).ToArray();
     public PortalString() { }
-    public PortalString(string? url)
-    {
-        Url = url;
-    }
+    public PortalString(string? url) => Url = url;
+    public static PortalString FromMultiple(IEnumerable<string?> urls) => new PortalString(LinkCoupler.Couple(urls));
 
+    public bool IsCoupled => LinkCoupler.IsCoupled(Url);
 
     /// <summary>
     /// <example><code>@myorg.onmicrosoft.com</code></example>
     /// </summary>
-    public string Tenant => UrlSplit[2]?.Replace("#", "");
+    public string Tenant => UrlSplit[2].Replace("#", "");
 
     /// <summary>
     /// <example><code>ffffffff-ffff-ffff-ffff-ffffffffffff</code></example>
@@ -101,8 +104,9 @@ public class PortalString
             this.s = list;
         }
 
-        public string Url => s.Url;
-        public string FriendlyName => s.FriendlyName;
+        public string? Url => s.Url;
+        public string? FriendlyName => s.FriendlyName;
+        public bool IsCoupled => s.IsCoupled;
         public string _02_Tenant => s.Tenant;
         public string _05_SubscriptionId => s.SubscriptionId;
         public string _07_ResourceGroupName => s.ResourceGroupName;
@@ -354,7 +358,14 @@ public sealed class PortalStringJsonConverter : JsonConverter<PortalString>
 {
     public override void WriteJson(JsonWriter writer, PortalString? value, JsonSerializer serializer)
     {
-        writer.WriteValue(value?.Url);
+        if (value is null)
+            writer.WriteValue(value?.Url);
+
+        else if (value.IsCoupled)
+            serializer.Serialize(writer, LinkCoupler.Decouple(value.Url!));
+
+        else
+            writer.WriteValue(value?.Url);
     }
 
     public override PortalString? ReadJson(
@@ -367,7 +378,13 @@ public sealed class PortalStringJsonConverter : JsonConverter<PortalString>
         if (reader.TokenType == JsonToken.Null)
             return new PortalString(null);
 
-        if (reader.TokenType != JsonToken.String)
+        else if (reader.TokenType == JsonToken.StartArray)
+        {
+            string[] arrayValues = serializer.Deserialize<string[]>(reader)!;
+            return PortalString.FromMultiple(arrayValues);
+        }
+
+        else if (reader.TokenType != JsonToken.String)
             throw new JsonSerializationException($"Unexpected token {reader.TokenType} when parsing PortalString.");
 
         string? url = (string?)reader.Value;

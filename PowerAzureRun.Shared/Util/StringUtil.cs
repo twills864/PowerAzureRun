@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using PowerAzureRun.Shared.Extensions;
+using System.Globalization;
 using System.Text;
 using System.Windows;
 
@@ -82,7 +83,7 @@ public static class StringUtil
 
 
     #region Substring extensions
-    public static string SubstringBefore(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    public static string SubstringBefore(this string input, string value, StringComparison comparisonType = StringComparison.Ordinal)
     {
         ArgumentException.ThrowIfNullOrEmpty(input);
         ArgumentException.ThrowIfNullOrEmpty(value);
@@ -91,7 +92,7 @@ public static class StringUtil
         return index < 0 ? input : input.Substring(0, index);
     }
 
-    public static string SubstringBeforeLast(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    public static string SubstringBeforeLast(this string input, string value, StringComparison comparisonType = StringComparison.Ordinal)
     {
         ArgumentException.ThrowIfNullOrEmpty(input);
         ArgumentException.ThrowIfNullOrEmpty(value);
@@ -100,7 +101,7 @@ public static class StringUtil
         return index < 0 ? input : input.Substring(0, index);
     }
 
-    public static int IndexAfter(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    public static int IndexAfter(this string input, string value, StringComparison comparisonType = StringComparison.Ordinal)
     {
         ArgumentException.ThrowIfNullOrEmpty(input);
         ArgumentException.ThrowIfNullOrEmpty(value);
@@ -109,7 +110,7 @@ public static class StringUtil
         return index < 0 ? -1 : index + value.Length;
     }
 
-    public static int IndexAfterLast(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    public static int IndexAfterLast(this string input, string value, StringComparison comparisonType = StringComparison.Ordinal)
     {
         ArgumentException.ThrowIfNullOrEmpty(input);
         ArgumentException.ThrowIfNullOrEmpty(value);
@@ -118,7 +119,7 @@ public static class StringUtil
         return index < 0 ? -1 : index + value.Length;
     }
 
-    public static string SubstringAfter(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    public static string SubstringAfter(this string input, string value, StringComparison comparisonType = StringComparison.Ordinal)
     {
         ArgumentException.ThrowIfNullOrEmpty(input);
         ArgumentException.ThrowIfNullOrEmpty(value);
@@ -127,7 +128,7 @@ public static class StringUtil
         return index < 0 ? input : input.Substring(index);
     }
 
-    public static string SubstringAfterLast(this string input, string value, StringComparison comparisonType = StringComparison.CurrentCulture)
+    public static string SubstringAfterLast(this string input, string value, StringComparison comparisonType = StringComparison.Ordinal)
     {
         ArgumentException.ThrowIfNullOrEmpty(input);
         ArgumentException.ThrowIfNullOrEmpty(value);
@@ -136,7 +137,7 @@ public static class StringUtil
         return index < 0 ? input : input.Substring(index);
     }
 
-    public static string SubstringBetween(this string input, string startString, string endString, StringComparison comparisonType = StringComparison.CurrentCulture)
+    public static string SubstringBetween(this string input, string startString, string endString, StringComparison comparisonType = StringComparison.Ordinal)
     {
         ArgumentException.ThrowIfNullOrEmpty(input);
         ArgumentException.ThrowIfNullOrEmpty(startString);
@@ -197,7 +198,7 @@ public static class StringUtil
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debugger.Break();
+                ex.Show();
                 throw;
             }
         });

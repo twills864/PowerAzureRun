@@ -1,6 +1,7 @@
 ﻿using AzureConfigParser;
 using AzureConfigParser.Models;
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
+using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests;
@@ -43,8 +44,12 @@ public class ResultParserTests
     {
         (List<string> parsedFileLinks, List<string> parsedWebLinks) = parser.GetLinksToOpen();
 
-        CollectionAssert.AreEquivalent(fileLinks.ToList(), parsedFileLinks);
-        CollectionAssert.AreEquivalent(webLinks.ToList(), parsedWebLinks);
+
+        List<string> decoupledFileLinks = fileLinks.SelectMany(LinkCoupler.Decouple).Distinct().ToList();
+        List<string> decoupledWebLinks = webLinks.SelectMany(LinkCoupler.Decouple).Distinct().ToList();
+
+        CollectionAssert.AreEquivalent(decoupledFileLinks, parsedFileLinks);
+        CollectionAssert.AreEquivalent(decoupledWebLinks, parsedWebLinks);
     }
 
     [TestMethod]

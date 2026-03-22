@@ -5,6 +5,12 @@ namespace PowerAzureRun.Shared.Util;
 
 public static class DebugUtil
 {
+    public const bool IsDebug =
+#if DEBUG
+        true;
+#else
+        false;
+#endif
     private const int SleepTimeMs = 100;
     [StackTraceHidden]
     [DebuggerStepThrough]

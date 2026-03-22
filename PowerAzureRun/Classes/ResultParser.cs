@@ -2,6 +2,7 @@ using AzureConfigParser;
 using AzureConfigParser.Models;
 using AzureConfigParser.Models.StringSuites;
 using PowerAzureRun.Shared.Extensions;
+using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -218,67 +219,6 @@ public class ResultParser
         await OpenWebLinks();
         await OpenFileLinks();
 
-        async Task OpenFileLinks()
-        {
-            // Open directories immediately
-            foreach (var link in fileLinks.Where(Directory.Exists))
-            {
-                try
-                {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = link,
-                        UseShellExecute = true
-                    });
-                }
-                catch (Exception ex)
-                {
-                    ex.Show();
-                }
-            }
-
-            // Open explorer to config, if applicable
-            if (UsePluginConfig)
-            {
-                try
-                {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = "explorer.exe",
-                        Arguments = $"/select,\"{AzureConfig.LoadedConfigPath}\""
-                    });
-                }
-                catch (Exception ex)
-                {
-                    ex.Show();
-                }
-            }
-
-            // Small delay before opening each next solution
-            for (int i = 0; i < fileLinks.Count; i++)
-            {
-                string? link = fileLinks[i];
-                if (!File.Exists(link))
-                    continue;
-
-                try
-                {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = link,
-                        UseShellExecute = true
-                    });
-
-                    if (i != (fileLinks.Count - 1))
-                        await Task.Delay(AzureConfig.SlnDelayMs);
-                }
-                catch (Exception ex)
-                {
-                    ex.Show();
-                }
-            }
-        }
-
         async Task OpenWebLinks()
         {
             if (!webLinks.Any())
@@ -358,33 +298,78 @@ public class ResultParser
 #endif
             }
         }
+
+        async Task OpenFileLinks()
+        {
+            // Open directories immediately
+            foreach (var link in fileLinks.Where(Directory.Exists))
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = link,
+                        UseShellExecute = true
+                    });
+                }
+                catch (Exception ex)
+                {
+                    ex.Show();
+                }
+            }
+
+            // Open explorer to config, if applicable
+            if (UsePluginConfig)
+                AzureConfig.OpenInExplorer();
+
+            // Small delay before opening each next solution
+            for (int i = 0; i < fileLinks.Count; i++)
+            {
+                string? link = fileLinks[i];
+                if (!File.Exists(link))
+                    continue;
+
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = link,
+                        UseShellExecute = true
+                    });
+
+                    if (i != (fileLinks.Count - 1))
+                        await Task.Delay(AzureConfig.SlnDelayMs);
+                }
+                catch (Exception ex)
+                {
+                    ex.Show();
+                }
+            }
+        }
     }
 
     public (List<string> fileLinks, List<string> webLinks) GetLinksToOpen()
     {
-        var fileLinks = new List<string>();
-        var webLinks = new List<string>();
+        var fileLinks = new HashSet<string>();
+        var webLinks = new HashSet<string>();
 
 
-        void _Add(string? link, List<string>? links)
+        void _Add(string link, HashSet<string> links)
         {
             if (string.IsNullOrWhiteSpace(link))
                 return;
 
-            (links ?? webLinks).Add(link);
+            // Support multiple links separated by LinkCoupler.DecoupleSeparator.
+            // (Your configuration should specify these as an array, but this is how the code combines them internally.)
+            var decoupled = LinkCoupler.Decouple(link);
+            links.AddRange(decoupled);
         }
 
-        void AddIf(bool test, string? link, List<string>? links = null)
+        void AddIf(bool test, string? link, HashSet<string>? links = null)
         {
             if (!test)
                 return;
-
-            links ??= webLinks;
-
-            if (links.Contains(link!))
-                return;
-
-            _Add(link, links);
+            _Add(link!, links ?? webLinks);
         }
 
         void AddPortalStringSuiteIf(bool test, PortalStringSuite? suite)
@@ -437,6 +422,6 @@ public class ResultParser
             AddPortalStringSuiteIf(UseStorage, suite.Portal.Storage);
         }
 
-        return (fileLinks, webLinks);
+        return (fileLinks.ToList(), webLinks.ToList());
     }
 }

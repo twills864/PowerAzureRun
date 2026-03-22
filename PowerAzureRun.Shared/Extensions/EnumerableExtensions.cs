@@ -10,4 +10,12 @@ public static class EnumerableExtensions
     return values;
 #endif
     }
+
+    public static IEnumerable<T> AddRange<T>(this HashSet<T> hashSet, IEnumerable<T> range)
+    {
+        foreach (var item in range)
+            hashSet.Add(item);
+
+        return range;
+    }
 }

@@ -1,8 +1,6 @@
 ﻿using AzureConfigParser.Models;
-using AzureConfigParser.Models.StringSuites;
 using Newtonsoft.Json;
 using PowerAzureRun.Shared.Extensions;
-using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -87,7 +85,7 @@ public static class AzureConfig
             catch (Exception ex)
             {
                 var temp = System.IO.Path.GetTempFileName();
-                File.WriteAllText(temp, ex.Message);
+                File.WriteAllText(temp, $"{ex.Message}\r\n\r\n{ex.StackTrace}");
                 System.Diagnostics.Process.Start(@"C:\Program Files (x86)\Notepad++\notepad++.exe", temp);
                 Thread.Sleep(5000);
                 File.Delete(temp);
@@ -99,13 +97,13 @@ public static class AzureConfig
     private const string FileName = "!PowerAzureRunConfig.json";
 
     /// <summary>
-    /// When debugging the lazy load, any time the debugger tries to access AzureConfig.Instance will cause the lazy load to throw an exception.
+    /// When debugging the lazy load, the entiry lazy load would throw an exception any time the debugger tries to access AzureConfig.Instance.
     /// This could be the user hovering over a generated property, reading a value from the watch window, etc.
     /// To patch it, give the debugger a dummy variable while the actual load is taking place.
     /// </summary>
     private static Config? _bootstrap = null;
-    private static Lazy<Config> _instance = new Lazy<Config>(LoadConfig);
-    private static Config LoadConfig()
+    private static Lazy<Config> _instance = new Lazy<Config>(() => LoadConfig(false));
+    private static Config LoadConfig(bool shouldWelcomeMessageBlock = false)
     {
         _bootstrap = new Config()
         {
@@ -115,14 +113,18 @@ public static class AzureConfig
         try
         {
             LoadedConfigPath = GetConfigPath();
-            return Parse(LoadedConfigPath);
+            return Parse(LoadedConfigPath, shouldWelcomeMessageBlock);
         }
         finally
         {
             _bootstrap = null;
         }
     }
-    public static void ReloadConfig() => _instance = new Lazy<Config>(LoadConfig);
+    public static void ReloadConfig()
+    {
+        _instance = new Lazy<Config>(() => LoadConfig(true));
+        _ = _instance.Value;
+    }
 
     public static string LoadedConfigPath { get; private set; } = null!;
     private static string GetConfigPath()
@@ -147,7 +149,7 @@ public static class AzureConfig
         return configPath;
     }
 
-    private static Config Parse(string path)
+    private static Config Parse(string path, bool shouldWelcomeMessageBlock)
     {
         string text = File.ReadAllText(path);
         Config? config = JsonConvert.DeserializeObject<Config>(text);
@@ -168,22 +170,29 @@ public static class AzureConfig
         {
             var lines = ser.Split(Environment.NewLine);
 
-            void AddComment(string propertyName, string comment)
+            void AddCommentToProperty(string propertyName, string comment) => AddCommentAfterFirst($"\"{propertyName}\":", comment);
+            void AddCommentAfterFirst(string start, string comment)
             {
                 for (int i = 0; i < lines.Length; i++)
                 {
                     string line = lines[i];
 
-                    if (!line.Trim().StartsWith($"\"{propertyName}\":"))
+                    if (!line.Trim().StartsWith(start))
                         continue;
                     lines[i] = $"{line} // {comment}";
                 }
             }
 
-            AddComment(nameof(Config.DevOpsRepoOrganizationName), "The name of the organization as it appears in an Azure Dev Ops link. Ex: myorganization");
-            AddComment(nameof(Config.DevOpsRepoProjectName), "The name of the project as it appears in an Azure Dev Ops link. Ex: MyProject");
-            AddComment(nameof(Config.SlnDelayMs), "How long to wait between opening each next Visual Studio solution, in milliseconds. A value of at least ~5000 is recommended to allow VS enough time to load the solutions and place them in the Windows task bar in order.");
-            AddComment(nameof(Config.UrlDelayMs), "How long to wait between opening each next URL link, in milliseconds. Set to 0 for no delay.");
+            AddCommentToProperty(nameof(Config.DevOpsRepoOrganizationName), "The name of the organization as it appears in an Azure Dev Ops link. Ex: myorganization");
+            AddCommentToProperty(nameof(Config.DevOpsRepoProjectName), "The name of the project as it appears in an Azure Dev Ops link. Ex: MyProject");
+            AddCommentToProperty(nameof(Config.SlnDelayMs), "How long to wait between opening each next Visual Studio solution, in milliseconds. A value of at least ~5000 is recommended to allow VS enough time to load the solutions and place them in the Windows task bar in order.");
+            AddCommentToProperty(nameof(Config.UrlDelayMs), "How long to wait between opening each next URL link, in milliseconds. Set to 0 for no delay.");
+            AddCommentToProperty(nameof(ToolSuite.IsEnabled), "Disabled tool suites don't appear in search results.");
+
+            AddCommentToProperty("UT/Prod (Release)", "Also supports arrays.");
+            AddCommentToProperty("UT/Prod", "Also supports arrays.");
+
+            AddCommentAfterFirst("\"Prod\": [", "Also supports arrays.");
 
             ser = string.Join(Environment.NewLine, lines);
         }
@@ -193,19 +202,29 @@ public static class AzureConfig
         if (!madeNew)
             return config!;
 
-        _ = Task.Run(() =>
-        {
-            var openFile = MessageBox.Show($"Thank you for installing PowerAzureRun! Your configuration has been initialized. Press OK to the open file.\r\n\r\n{path}", "[PowerAzureRun] Thank you :)", MessageBoxButton.OK, MessageBoxImage.Information);
-
-            // I'm opening it even if you don't press OK >:)
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = path, // Use default program
-                UseShellExecute = true
-            });
-        });
+        if (shouldWelcomeMessageBlock)
+            WelcomeMessage(path);
+        else
+            _ = Task.Run(() => WelcomeMessage(path));
 
         return config!;
+    }
+
+    private static void WelcomeMessage(string configPath)
+    {
+        var openFile = MessageBox.Show("Thank you for installing PowerAzureRun!"
+                + "\r\nYour configuration has been initialized."
+                + "\r\n\r\nExample usage:"
+                + "\r\n* `a dev qa mytool api keyvault repo` - Opens several links for MyTool."
+                + "\r\n* `a plugin_config` - Opens your configuration's folder."
+                + "\r\n* `a plugin_reload` - Reloads your configuration."
+                + "\r\n\r\nOpen the configuration file?"
+                + $"\r\n{configPath}",
+                "[PowerAzureRun] Thank you :)",
+                MessageBoxButton.YesNo, MessageBoxImage.Information);
+
+        if (openFile == MessageBoxResult.Yes)
+            AzureConfig.OpenInExplorer();
     }
 
     private static void AddDebug(Config config)
@@ -214,6 +233,22 @@ public static class AzureConfig
             return;
 
         config.ToolSuites.Add(ToolSuite.CreateFake("MyTool"));
+    }
+
+    public static void OpenInExplorer()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = $"/select,\"{AzureConfig.LoadedConfigPath}\""
+            });
+        }
+        catch (Exception ex)
+        {
+            ex.Show();
+        }
     }
 
     private static void InitForUnitTests() // Called via reflection because I'm devoid of morals.

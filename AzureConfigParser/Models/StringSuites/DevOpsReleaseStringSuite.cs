@@ -7,11 +7,11 @@ namespace AzureConfigParser.Models.StringSuites;
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class DevOpsReleaseStringSuite
 {
-    [JsonProperty("____Dev")]
+    [JsonProperty("____Dev"), JsonConverter(typeof(LinkCoupler.CoupledStringConverter))]
     public string? Dev { get; set; }
-    [JsonProperty("_____QA")]
+    [JsonProperty("_____QA"), JsonConverter(typeof(LinkCoupler.CoupledStringConverter))]
     public string? QA { get; set; }
-    [JsonProperty("UT/Prod")]
+    [JsonProperty("UT/Prod"), JsonConverter(typeof(LinkCoupler.CoupledStringConverter))]
     public string? UT_Prod { get; set; }
     public override string ToString() => $"{_Parent.RepoName} Pipelines ({AllEnvironmentStrings().Count(x => x is not null)})";
 
