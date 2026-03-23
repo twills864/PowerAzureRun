@@ -3,7 +3,6 @@ using Newtonsoft.Json;
 using PowerAzureRun.Shared.Extensions;
 using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
-using static AzureConfigParser.Models.PortalSuite;
 
 namespace AzureConfigParser.Models;
 
@@ -32,14 +31,15 @@ public class ToolSuite
     public string? Solution { get; set; }
 
     public DevOpsSuite DevOps { get; set; } = null!;
-    public PortalSuite Portal { get; set; } = null!;
+    public LinkSuite Links { get; set; } = null!;
 
     public ToolSuite(){ }
 
-    public void FillRoot()
+    public ToolSuite FillRoot()
     {
         DevOps.FillRoot(this);
-        Portal.FillRoot(this);
+        Links.FillRoot(this);
+        return this;
     }
 
     public static ToolSuite CreateFake(string toolName, bool randomizeNumbers = false)
@@ -51,7 +51,7 @@ public class ToolSuite
                 RandomizeNumbers = randomizeNumbers
             };
 
-            ToolSuite suite = new ToolSuite()
+            var suite = new ToolSuite()
             {
                 ToolName = toolName,
                 IsEnabled = DebugUtil.IsDebug,
@@ -60,9 +60,8 @@ public class ToolSuite
                 Solution = $"C:/Users/me/source/repos/{fake.MyTool}/MyOrg.{fake.MyTool}/{fake.MyTool}.sln",
 
                 DevOps = CreateFakeDevOpsSuite(fake),
-                Portal = CreateFakePortalSuite(fake),
-            };
-            suite.FillRoot();
+                Links = CreateFakeLinkSuite(fake),
+            }.FillRoot();
             return suite;
 
         } catch (Exception ex)
@@ -126,16 +125,21 @@ public class ToolSuite
         };
     }
 
-    private static PortalSuite CreateFakePortalSuite(FakeCreationParams fake)
+    private static LinkSuite CreateFakeLinkSuite(FakeCreationParams fake)
     {
-        return new PortalSuite()
+        return new LinkSuite()
         {
-            AppInsights = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Insights/components/{{env}}-myorg-{fake.my_tool}-applicationinsights{{i}}/overview", true),
-            KeyVault = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.KeyVault/vaults/{{env}}-myorg-{fake.my_tool}-kv/secrets"),
-            Apps = _FakeAppSuite(fake),
-            SqlServer = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Sql/servers/{{env}}myorg{fake.mytool}sql/overview"),
-            SqlDatabase = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Sql/servers/{{env}}myorg{fake.mytool}sql/databases/{{Env}}MyOrg{fake.MyTool}SQL/overview"),
-            Storage = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Storage/storageAccounts/{{env}}myorg{fake.mytool}storage/containersList"),
+            ["AppInsights"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Insights/components/{{env}}-myorg-{fake.my_tool}-applicationinsights{{i}}/overview", true),
+            ["KeyVault"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.KeyVault/vaults/{{env}}-myorg-{fake.my_tool}-kv/secrets"),
+            ["SqlServer"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Sql/servers/{{env}}myorg{fake.mytool}sql/overview"),
+            ["SqlDatabase"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Sql/servers/{{env}}myorg{fake.mytool}sql/databases/{{Env}}MyOrg{fake.MyTool}SQL/overview"),
+            ["Storage"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Storage/storageAccounts/{{env}}myorg{fake.mytool}storage/containersList"),
+
+            ["Api"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{fake.my_tool}-api/appServices"),
+            ["Apim"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.ApiManagement/service/{{env}}-myorg-{fake.my_tool}-apim/overview"),
+            ["Web"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{fake.my_tool}-web/appServices"),
+            ["Url"] = _FakePortalStringSuite($"https://{{env}}-myorg-{fake.my_tool}.azurewebsites.net/index"),
+            ["Functions"] = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{fake.my_tool}-functions/appServices")
         };
 
         static PortalStringSuite _FakePortalStringSuite(string format, bool coupleProd = false)
@@ -160,17 +164,6 @@ public class ToolSuite
                 Prod = prod,
             };
         }
-
-        static PortalSuite.AppSuite _FakeAppSuite(FakeCreationParams fake) => new AppSuite()
-        {
-            Api = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{fake.my_tool}-api/appServices"),
-            Apim = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.ApiManagement/service/{{env}}-myorg-{fake.my_tool}-apim/overview"),
-            Web = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{fake.my_tool}-web/appServices"),
-            Url = _FakePortalStringSuite($"https://{{env}}-myorg-{fake.my_tool}.azurewebsites.net/index"),
-            Handlers = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{fake.my_tool}-handlers/appServices"),
-            FailedMessageHandlers = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{fake.my_tool}-fmp/appServices"),
-            Functions = _FakePortalStringSuite($"https://portal.azure.com/#@myorg.onmicrosoft.com/resource/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/{{Env}}-{fake.MyTool}/providers/Microsoft.Web/sites/{{env}}-myorg-{fake.my_tool}-functions/appServices")
-        };
     }
 
     private string GetDebuggerDisplay() => $"{{{ToolName}}}";

@@ -7,7 +7,7 @@ Set-Location $PSScriptRoot
 powershell {
 	param($dir)
 
-	$maxRetries = 5
+	$maxRetries = 2
 	$attempt = 0
 	$success = $false
 
@@ -35,14 +35,14 @@ powershell {
 			$files = @(
 				"Community.PowerToys.Run.Plugin.$safeProjectName.deps.json",
 				"Community.PowerToys.Run.Plugin.$safeProjectName.dll",
-				"../../../../../AzureConfigParser/bin/Debug/net9.0-windows/AzureConfigParser.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Newtonsoft.Json.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Autypo.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Levenshtypo.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Wox.Plugin.dll"
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/PowerToys.Settings.UI.Lib.dll"
+				"../../../../../AzureConfigParser/bin/Debug/net9.0-windows/AzureConfigParser.dll",
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Newtonsoft.Json.dll",
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Autypo.dll",
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Levenshtypo.dll",
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Wox.Plugin.dll",
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/PowerToys.Settings.UI.Lib.dll",
 				'plugin.json',
-				'Images'
+				'Images',
 				"$safeProjectName.Shared.dll"
 			)
 			Write-Host "TODO: DynamicPlugin.props might not be working as intended. I don't believe I should have to manually copy `"$safeProjectName.Shared.dll`" over" -ForegroundColor Yellow

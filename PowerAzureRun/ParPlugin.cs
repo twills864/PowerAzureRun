@@ -1,3 +1,4 @@
+using AzureConfigParser;
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Properties;
 using ManagedCommon;
@@ -28,6 +29,7 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun
         {
             Instance = this;
             AutoComplete = AutoCompleteHelper.LoadFromConfig();
+            AzureConfig.RegisterPluginReloadAction(() => AutoComplete = AutoCompleteHelper.LoadFromConfig());
         }
 
         private static readonly Lock TestLock = new();

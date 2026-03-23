@@ -38,6 +38,13 @@ public static class AzureConfig
 
     public static List<ToolSuite> ToolSuites => Instance.ToolSuites;
 
+
+    public static IEnumerable<string> GetRegisteredLinkKeys() => RegisteredLinkKeys;
+    public static bool AddLinkKey(string appName) => RegisteredLinkKeys.Add(appName);
+    public static bool IsLinkKey(string term) => RegisteredLinkKeys.Contains(term);
+    private static readonly HashSet<string> RegisteredLinkKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+
     private class Config
     {
         /// <summary>
@@ -73,13 +80,20 @@ public static class AzureConfig
         {
             ToolSuites = ToolSuites.Where(x => x.IsEnabled).ToList();
         }
+
+        public void RegisterApps()
+        {
+            RegisteredLinkKeys.Clear();
+            RegisteredLinkKeys.AddRange(ToolSuites.SelectMany(x => x.Links.Keys).Where(x => x != null));
+        }
     }
 
     private static Config Instance
     {
         get
         {
-            try {
+            try
+            {
                 return _bootstrap ?? _instance.Value;
             }
             catch (Exception ex)
@@ -122,9 +136,14 @@ public static class AzureConfig
     }
     public static void ReloadConfig()
     {
-        _instance = new Lazy<Config>(() => LoadConfig(true));
-        _ = _instance.Value;
+        var reloadedConfig = LoadConfig(true);
+        _instance = new Lazy<Config>(() => reloadedConfig);
+
+        foreach (var onReloadAction in OnReloadConfig)
+            onReloadAction();
     }
+    private static List<Action> OnReloadConfig { get; } = new List<Action>();
+    public static void RegisterPluginReloadAction(Action onReload) => OnReloadConfig.Add(onReload);
 
     public static string LoadedConfigPath { get; private set; } = null!;
     private static string GetConfigPath()
@@ -160,10 +179,13 @@ public static class AzureConfig
         if (config.ToolSuites.Any())
         {
             config.RemoveDisabledToolSuites();
+            config.RegisterApps();
             return config!;
         }
 
         AddDebug(config); // Seed with MyTool for demonstration
+        config.RegisterApps();
+
         string ser = JsonConvert.SerializeObject(config, Formatting.Indented);
 
         if (madeNew)
@@ -177,10 +199,14 @@ public static class AzureConfig
                 {
                     string line = lines[i];
 
-                    if (!line.Trim().StartsWith(start))
-                        continue;
-                    lines[i] = $"{line} // {comment}";
+                    if (line.Trim().StartsWith(start))
+                    {
+                        lines[i] = $"{line} // {comment}";
+                        return;
+                    }
                 }
+
+                throw new KeyNotFoundException($"Could not find key {comment} in config lines.");
             }
 
             AddCommentToProperty(nameof(Config.DevOpsRepoOrganizationName), "The name of the organization as it appears in an Azure Dev Ops link. Ex: myorganization");
@@ -188,6 +214,8 @@ public static class AzureConfig
             AddCommentToProperty(nameof(Config.SlnDelayMs), "How long to wait between opening each next Visual Studio solution, in milliseconds. A value of at least ~5000 is recommended to allow VS enough time to load the solutions and place them in the Windows task bar in order.");
             AddCommentToProperty(nameof(Config.UrlDelayMs), "How long to wait between opening each next URL link, in milliseconds. Set to 0 for no delay.");
             AddCommentToProperty(nameof(ToolSuite.IsEnabled), "Disabled tool suites don't appear in search results.");
+            AddCommentToProperty(nameof(ToolSuite.Links), "Starting set of common Azure links.");
+            AddCommentToProperty("AppInsights", "Link name can be anything.");
 
             AddCommentToProperty("UT/Prod (Release)", "Also supports arrays.");
             AddCommentToProperty("UT/Prod", "Also supports arrays.");
@@ -268,6 +296,7 @@ public static class AzureConfig
         _bootstrap.ToolSuites.Add(ToolSuite.CreateFake("Shake Zuler", randomizeNumbers: true));
         _bootstrap.ToolSuites.Add(ToolSuite.CreateFake("Mic Ruler", randomizeNumbers: true));
         _bootstrap.ToolSuites.Add(ToolSuite.CreateFake("Old Schooler", randomizeNumbers: true));
+        _bootstrap.RegisterApps();
 
         var bootstrap = _bootstrap; // Preserve scope in case _bootstrap gets reassigned
         _instance = new Lazy<Config>(() => bootstrap);

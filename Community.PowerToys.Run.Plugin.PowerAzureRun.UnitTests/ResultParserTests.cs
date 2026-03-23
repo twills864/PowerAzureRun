@@ -63,20 +63,20 @@ public class ResultParserTests
         Assert.IsTrue(goodBackStratch.IsValid);
         Assert.IsNull(goodBackStratch.ErrorMessage);
         Assert.IsTrue(goodBackStratch.UseDev);
-        Assert.IsTrue(goodBackStratch.UseKeyVault);
+        Assert.IsTrue(goodBackStratch.IsLinkUsed("KeyVault"));
         Assert.IsTrue(goodBackStratch.UsedToolSuites.Any(x => x.ToolName == "Back Scratcher"));
 
 
         var tool = AzureConfig.ToolSuites.Where(x => x.ToolName == "Back Scratcher").FirstOrDefault()!;
         Assert.IsNotNull(tool);
 
-        AssertLinksToOpen([], [tool.Portal.KeyVault!.Dev!], goodBackStratch);
+        AssertLinksToOpen([], [tool.Links["KeyVault"]!.Dev!], goodBackStratch);
     }
 
     [TestMethod]
     public void TestBigParse()
     {
-        bool found = TryParse("dev qa ut prod backscratcher catremover folder sln repo commits pushes branches tags pullrequests pipelines releases keyvault appinsights api apim web url handlers fmp functions sqlserver sqldatabase storage", out ResultParser parsed);
+        bool found = TryParse("dev qa ut prod backscratcher catremover folder sln repo commits pushes branches tags pullrequests pipelines releases keyvault appinsights api apim web url functions sqlserver sqldatabase storage", out ResultParser parsed);
         Assert.IsTrue(found);
         Assert.IsTrue(parsed.HasEnv);
         Assert.IsTrue(parsed.HasTool);
@@ -99,20 +99,20 @@ public class ResultParserTests
         Assert.IsTrue(parsed.UseTags);
         Assert.IsTrue(parsed.UsePullRequests);
 
-        Assert.IsTrue(parsed.UseKeyVault);
-        Assert.IsTrue(parsed.UseAppInsights);
-        Assert.IsTrue(parsed.UseApi);
-        Assert.IsTrue(parsed.UseApim);
-        Assert.IsTrue(parsed.UseWeb);
-        Assert.IsTrue(parsed.UseUrl);
-        Assert.IsTrue(parsed.UseHandlers);
-        Assert.IsTrue(parsed.UseFmp);
-        Assert.IsTrue(parsed.UseFunctions);
+        Assert.IsTrue(parsed.IsLinkUsed("KeyVault"));
+        Assert.IsTrue(parsed.IsLinkUsed("AppInsights"));
+        Assert.IsTrue(parsed.IsLinkUsed("Api"));
+        Assert.IsTrue(parsed.IsLinkUsed("Apim"));
+        Assert.IsTrue(parsed.IsLinkUsed("Web"));
+        Assert.IsTrue(parsed.IsLinkUsed("Url"));
+        Assert.IsTrue(parsed.IsLinkUsed("Functions"));
 
-        Assert.IsTrue(parsed.UseSqlServer);
-        Assert.IsTrue(parsed.UseSqlDatabase);
+        Assert.IsTrue(parsed.IsLinkUsed("SqlServer"));
+        Assert.IsTrue(parsed.IsLinkUsed("SqlDatabase"));
 
-        Assert.IsTrue(parsed.UseStorage);
+        Assert.IsTrue(parsed.IsLinkUsed("Storage"));
+
+        Assert.IsFalse(parsed.IsLinkUsed("UnusedKey"));
 
         CollectionAssert.AreEquivalent(parsed.UsedToolSuites.Select(x => x.ToolName).ToArray(), new string[] { "Back Scratcher", "Cat Remover" });
 
@@ -149,18 +149,16 @@ public class ResultParserTests
 
         foreach (var tool in tools)
         {
-            webLinks.AddRange(tool.Portal.KeyVault!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.AppInsights!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.Apps.Api!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.Apps.Apim!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.Apps.Web!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.Apps.Url!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.Apps.Handlers!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.Apps.FailedMessageHandlers!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.Apps.Functions!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.SqlServer!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.SqlDatabase!.AllEnvironmentStrings().Select(x => x!.Url)!);
-            webLinks.AddRange(tool.Portal.Storage!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["KeyVault"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["AppInsights"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["Api"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["Apim"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["Web"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["Url"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["Functions"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["SqlServer"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["SqlDatabase"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
+            webLinks.AddRange(tool.Links["Storage"]!.AllEnvironmentStrings().Select(x => x!.Url)!);
         }
 
         AssertLinksToOpen(fileLinks, webLinks, parsed);
@@ -187,18 +185,16 @@ public class ResultParserTests
             ("pipelines", r => r.UsePipelines, t => (t.DevOps.Pipelines!.AllUrls(), false)),
             ("releases", r => r.UseReleases, t => (t.DevOps.Releases!.AllUrls(), false)),
 
-            ("keyvault", r => r.UseKeyVault, t => (t.Portal.KeyVault!.AllUrls(), false)),
-            ("appinsights", r => r.UseAppInsights, t => (t.Portal.AppInsights!.AllUrls(), false)),
-            ("api", r => r.UseApi, t => (t.Portal.Apps.Api!.AllUrls(), false)),
-            ("apim", r => r.UseApim, t => (t.Portal.Apps.Apim!.AllUrls(), false)),
-            ("web", r => r.UseWeb, t => (t.Portal.Apps.Web!.AllUrls(), false)),
-            ("url", r => r.UseUrl, t => (t.Portal.Apps.Url!.AllUrls(), false)),
-            ("handlers", r => r.UseHandlers, t => (t.Portal.Apps.Handlers!.AllUrls(), false)),
-            ("fmp", r => r.UseFmp, t => (t.Portal.Apps.FailedMessageHandlers!.AllUrls(), false)),
-            ("functions", r => r.UseFunctions, t => (t.Portal.Apps.Functions!.AllUrls(), false)),
-            ("sqlserver", r => r.UseSqlServer, t => (t.Portal.SqlServer!.AllUrls(), false)),
-            ("sqldatabase", r => r.UseSqlDatabase, t => (t.Portal.SqlDatabase!.AllUrls(), false)),
-            ("storage", r => r.UseStorage, t => (t.Portal.Storage!.AllUrls(), false)),
+            ("keyvault", r => r.IsLinkUsed("KeyVault"), t => (t.Links["KeyVault"]!.AllUrls(), false)),
+            ("appinsights", r => r.IsLinkUsed("AppInsights"), t => (t.Links["AppInsights"]!.AllUrls(), false)),
+            ("api", r => r.IsLinkUsed("Api"), t => (t.Links["Api"]!.AllUrls(), false)),
+            ("apim", r => r.IsLinkUsed("Apim"), t => (t.Links["Apim"]!.AllUrls(), false)),
+            ("web", r => r.IsLinkUsed("Web"), t => (t.Links["Web"]!.AllUrls(), false)),
+            ("url", r => r.IsLinkUsed("Url"), t => (t.Links["Url"]!.AllUrls(), false)),
+            ("functions", r => r.IsLinkUsed("Functions"), t => (t.Links["Functions"]!.AllUrls(), false)),
+            ("sqlserver", r => r.IsLinkUsed("SqlServer"), t => (t.Links["SqlServer"]!.AllUrls(), false)),
+            ("sqldatabase", r => r.IsLinkUsed("SqlDatabase"), t => (t.Links["SqlDatabase"]!.AllUrls(), false)),
+            ("storage", r => r.IsLinkUsed("Storage"), t => (t.Links["Storage"]!.AllUrls(), false)),
         ];
 
         int tested = 0;

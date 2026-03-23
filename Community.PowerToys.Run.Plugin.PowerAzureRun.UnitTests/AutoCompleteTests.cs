@@ -66,11 +66,9 @@ public class AutoCompleteTests
         AssertQueryReturns("de", ["dev"]);
         AssertQueryReturns("dev", ["dev"]);
 
-        AssertQueryReturns("f", ["fmp", "folder", "functions"]);
+        AssertQueryReturns("f", ["folder", "functions"]);
 
-        AssertQueryReturns("h", ["HackerHacker", "handlers"]);
-        AssertQueryReturns("ha", ["HackerHacker", "handlers"]);
-        AssertQueryReturns("han", ["handlers"]);
+        AssertQueryReturns("h", ["HackerHacker"]);
 
         AssertQueryReturns("k", ["keyvault"]);
 
@@ -83,9 +81,7 @@ public class AutoCompleteTests
 
         AssertQueryReturns("q", ["qa"]);
 
-
         AssertQueryReturns("r", ["releases", "repo"]);
-
 
         AssertQueryReturns("s", ["ShakeZuler", "sln", "sqlDatabase", "sqlServer", "storage"]);
         AssertQueryReturns("sl", ["sln"]);
@@ -142,8 +138,6 @@ public class AutoCompleteTests
             "apim",
             "web",
             "url",
-            "handlers",
-            "fmp",
             "functions",
 
             "sqlServer",
@@ -162,5 +156,4 @@ public class AutoCompleteTests
 
         return words;
     }
-
 }

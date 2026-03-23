@@ -38,8 +38,9 @@ public class AutoCompleteHelper
     public static AutoCompleteHelper LoadFromConfig()
     {
         var tools = AzureConfig.ToolSuites;
-        var toolNames = tools.Where(x => x.IsEnabled).Select(x => x.ToolName.Replace(" ", ""));
-        var words = GetSearchWords(toolNames);
+        var toolNames = tools.Select(x => x.ToolName.Replace(" ", ""));
+        var linkKeys = AzureConfig.GetRegisteredLinkKeys();
+        var words = GetSearchWords(toolNames, linkKeys);
         var ret = new AutoCompleteHelper(words);
         return ret;
     }
@@ -64,24 +65,9 @@ public class AutoCompleteHelper
         "pullrequests",
         "pipelines",
         "releases",
-
-        "keyvault",
-        "api",
-        "apim",
-        "appinsights",
-        "web",
-        "url",
-        "handlers",
-        "fmp",
-        "functions",
-
-        "sqlServer",
-        "sqlDatabase",
-
-        "storage",
     ];
-    public static IEnumerable<string> GetSearchWords(IEnumerable<string> toolNames)
+    public static IEnumerable<string> GetSearchWords(IEnumerable<string> toolNames, IEnumerable<string> linkKeys)
     {
-        return [..SearchWords, ..toolNames];
+        return [..SearchWords, ..toolNames, ..linkKeys];
     }
 }

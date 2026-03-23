@@ -32,20 +32,8 @@ public class ResultParser
     public bool UsePipelines { get; set; }
     public bool UseReleases { get; set; }
 
-    public bool UseKeyVault { get; set; }
-    public bool UseAppInsights { get; set; }
-    public bool UseApi { get; set; }
-    public bool UseApim { get; set; }
-    public bool UseWeb { get; set; }
-    public bool UseUrl { get; set; }
-    public bool UseHandlers { get; set; }
-    public bool UseFmp { get; set; }
-    public bool UseFunctions { get; set; }
-
-    public bool UseSqlServer { get; set; }
-    public bool UseSqlDatabase { get; set; }
-
-    public bool UseStorage { get; set; }
+    private List<string> UsedLinkKeys { get; set; } = new();
+    public bool IsLinkUsed(string key) => UsedLinkKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
 
     public List<ToolSuite> UsedToolSuites { get; set; } = [];
     public string? ErrorMessage
@@ -67,12 +55,11 @@ public class ResultParser
     public bool HasStaticAction => UsePluginConfig || UsePluginReload;
     public bool HasLocalAction => UseFolder || UseSln;
     public bool HasDevOpsAction => UseRepo || UseCommits || UsePushes || UseBranches || UseTags || UsePullRequests || UsePipelines || UseReleases;
-    public bool HasPortalAction => UseKeyVault || UseAppInsights || UseApi || UseApim || UseWeb || UseUrl || UseHandlers || UseFmp || UseFunctions
-        || UseSqlServer || UseSqlDatabase || UseStorage;
-    public bool HasAction => HasLocalAction || HasDevOpsAction || HasPortalAction;
+    public bool HasLinkAction => UsedLinkKeys.Any();
+    public bool HasAction => HasLocalAction || HasDevOpsAction || HasLinkAction;
 
 
-    public bool NeedsEnv => HasPortalAction || UsePipelines || UseReleases;
+    public bool NeedsEnv => HasLinkAction || UsePipelines || UseReleases;
     public bool IsValid => HasStaticAction ? true : HasTool && HasAction && ErrorMessages is null
         && (!NeedsEnv || HasEnv);
 
@@ -108,7 +95,7 @@ public class ResultParser
         {
             if (term == "plugin_reload")
                 parsed.UsePluginReload = true;
-            if (term == "plugin_config")
+            else if (term == "plugin_config")
                 parsed.UsePluginConfig = true;
 
             else if (term == "dev")
@@ -142,32 +129,8 @@ public class ResultParser
             else if (term == "releases")
                 parsed.UseReleases = true;
 
-            else if (term == "keyvault")
-                parsed.UseKeyVault = true;
-            else if (term == "appinsights")
-                parsed.UseAppInsights = true;
-            else if (term == "api")
-                parsed.UseApi = true;
-            else if (term == "apim")
-                parsed.UseApim = true;
-            else if (term == "web")
-                parsed.UseWeb = true;
-            else if (term == "url")
-                parsed.UseUrl = true;
-            else if (term == "handlers")
-                parsed.UseHandlers = true;
-            else if (term == "fmp")
-                parsed.UseFmp = true;
-            else if (term == "functions")
-                parsed.UseFunctions = true;
-
-            else if (term == "sqlserver")
-                parsed.UseSqlServer = true;
-            else if (term == "sqldatabase")
-                parsed.UseSqlDatabase = true;
-
-            else if (term == "storage")
-                parsed.UseStorage = true;
+            else if (AzureConfig.IsLinkKey(term))
+                parsed.UsedLinkKeys.Add(term);
 
             else if (TryGetToolsuite(term, out ToolSuite? toolSuite))
                 parsed.UsedToolSuites.Add(toolSuite!);
@@ -408,18 +371,8 @@ public class ResultParser
                 AddIf(UseUT || UseProd, suite.DevOps.Releases.UT_Prod);
             }
 
-            AddPortalStringSuiteIf(UseKeyVault, suite.Portal.KeyVault);
-            AddPortalStringSuiteIf(UseAppInsights, suite.Portal.AppInsights);
-            AddPortalStringSuiteIf(UseApi, suite.Portal.Apps.Api);
-            AddPortalStringSuiteIf(UseApim, suite.Portal.Apps.Apim);
-            AddPortalStringSuiteIf(UseWeb, suite.Portal.Apps.Web);
-            AddPortalStringSuiteIf(UseUrl, suite.Portal.Apps.Url);
-            AddPortalStringSuiteIf(UseHandlers, suite.Portal.Apps.Handlers);
-            AddPortalStringSuiteIf(UseFmp, suite.Portal.Apps.FailedMessageHandlers);
-            AddPortalStringSuiteIf(UseFunctions, suite.Portal.Apps.Functions);
-            AddPortalStringSuiteIf(UseSqlServer, suite.Portal.SqlServer);
-            AddPortalStringSuiteIf(UseSqlDatabase, suite.Portal.SqlDatabase);
-            AddPortalStringSuiteIf(UseStorage, suite.Portal.Storage);
+            foreach ((string key, PortalStringSuite val) in suite.Links)
+                AddPortalStringSuiteIf(IsLinkUsed(key), val);
         }
 
         return (fileLinks.ToList(), webLinks.ToList());
