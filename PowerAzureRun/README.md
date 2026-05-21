@@ -1,4 +1,5 @@
 # TJ's TODO List
+* Actually make DynamicPlugin.props work so that the plugin won't break when PowerToys updates.
 * Add search aliases
     * `kv` for "Key Vault"
     * Configurable aliases for a tool (`cr` could find "Cat Remover", for example)

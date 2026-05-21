@@ -14,6 +14,7 @@ using PowerAzureRun.Shared.Util;
 public static class PowerAzureRunTests
 {
     public static ParPlugin Plugin { get; private set; } = null!;
+
     [AssemblyInitialize]
     public static void AssemblyInit(TestContext context)
     {

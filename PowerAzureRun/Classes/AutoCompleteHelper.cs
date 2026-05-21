@@ -1,23 +1,18 @@
-using Autypo;
-using Autypo.Configuration;
 using AzureConfigParser;
 using PowerAzureRun.Shared.Extensions;
-using PowerAzureRun.Shared.Util;
 using Wox.Plugin;
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 
 public class AutoCompleteHelper
 {
-    private IAutypoComplete Autocomplete { get; set; }
+    public const int MaxResults = 10;
+    private IEnumerable<string> Autocomplete { get; set; }
+    public int Count => Autocomplete.Count();
 
     public AutoCompleteHelper(IEnumerable<string> words)
     {
-        Autocomplete = AutypoUtil.CreateCompleteSynchronously(config => config
-           .WithDataSource(words)
-           .WithEagerLoading()
-           .WithIndex(s => s, index => index.AddMinimumLengthQueryFilter(1))
-       );
+        Autocomplete = new List<string>(words);
     }
 
     /// <summary>
@@ -25,15 +20,21 @@ public class AutoCompleteHelper
     /// while excluding any previously entered terms.
     /// </summary>
     /// <returns><example><code>Complete("a dev keyvault backscrat") == ["BackScratcher"]</code></example></returns>
-    public IEnumerable<string> Complete(Query query, AutypoSearchContext? context = null)
+    public IEnumerable<string> Complete(Query query, int maxResults = MaxResults)
     {
         (string[] previousTerms, string lastTerm) = query.SplitLastTerm();
 
-        var ret = Autocomplete.Complete(lastTerm, context)
-            .Where(x => !previousTerms.Contains(x, StringComparer.OrdinalIgnoreCase))
+        var ret = Autocomplete
+            .Select(term => new { Term = term, IndexOf = term.IndexOf(lastTerm, StringComparison.OrdinalIgnoreCase) })
+            .Where(result => result.IndexOf >= 0 && !previousTerms.Contains(result.Term, StringComparer.OrdinalIgnoreCase))
+            .OrderBy(result => result.IndexOf).ThenBy(result => result.Term)
+            .Select(result => result.Term)
+            .Take(maxResults)
             .ToDbList();
+
         return ret;
     }
+    public IEnumerable<string> Complete(string query, int maxResults = MaxResults) => Complete(new Query(query), maxResults);
 
     public static AutoCompleteHelper LoadFromConfig()
     {

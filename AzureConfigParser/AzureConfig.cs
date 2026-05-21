@@ -19,7 +19,7 @@ public static class AzureConfig
     /// </summary>
     public static string DevOpsRepoProjectName => Instance.DevOpsRepoProjectName;
 
-    // TODO: Make configurable,add Firefox option
+    // TODO: Make configurable, add Firefox option
     public static string ChromePath => @"C:\Program Files\Google\Chrome\Application\chrome.exe";
 
     /// <summary>

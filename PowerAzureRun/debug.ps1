@@ -37,8 +37,6 @@ powershell {
 				"Community.PowerToys.Run.Plugin.$safeProjectName.dll",
 				"../../../../../AzureConfigParser/bin/Debug/net9.0-windows/AzureConfigParser.dll",
 				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Newtonsoft.Json.dll",
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Autypo.dll",
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Levenshtypo.dll",
 				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Wox.Plugin.dll",
 				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/PowerToys.Settings.UI.Lib.dll",
 				'plugin.json',

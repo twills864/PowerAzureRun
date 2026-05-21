@@ -1,5 +1,7 @@
 ﻿using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
+using Newtonsoft.Json;
 using PowerAzureRun.Shared.Extensions;
+using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 using Wox.Plugin;
 
@@ -8,11 +10,52 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests;
 [TestClass]
 public class AutoCompleteTests
 {
+    internal static readonly AutoCompleteHelper Autocomplete = new AutoCompleteHelper([
+        #region "dev", ...
+        "dev",
+        "qa",
+        "ut",
+        "prod",
+
+        "folder",
+        "sln",
+
+        "repo",
+        "commits",
+        "pushes",
+        "branches",
+        "tags",
+        "pullrequests",
+        "pipelines",
+        "releases",
+
+        "keyvault",
+        "appinsights",
+        "api",
+        "apim",
+        "web",
+        "url",
+        "functions",
+
+        "sqlServer",
+        "sqlDatabase",
+
+        "storage",
+
+        //.. tools.Select(x => x.ToolName.Replace(" ", "")),
+        "BackScratcher",
+        "HackerHacker",
+        "CatRemover",
+        "ShakeZuler",
+        "MicRuler",
+        "OldSchooler"
+        #endregion
+    ]);
+
     [ClassInitialize]
     public static void ClassInit(TestContext testContext)
     {
         // This method is called once for the test class, before any tests of the class are run.
-        Autocomplete = new AutoCompleteHelper(GetAutucompleteSource());
     }
 
     [TestInitialize]
@@ -31,7 +74,6 @@ public class AutoCompleteTests
         CollectionAssert.AreEqual(new string[] { "test1", "test2", "test3", "test4" }, previousTerms);
         Assert.AreEqual("test5", lastTerm);
 
-
         var test0 = new Query("");
         Assert.AreEqual("", test0.LastTerm());
 
@@ -44,52 +86,62 @@ public class AutoCompleteTests
     }
 
     [StackTraceHidden]
-    private void AssertQueryReturns(string queryText, params string[] expectedCompletions)
+    private void AssertQueryReturns(string queryText, string[] expectedCompletions)
     {
-        var query = new Query(queryText);
-        var results = Autocomplete.Complete(query).ToArray();
+        var results = Autocomplete.Complete(queryText).ToArray();
 
-        // AreEquivalent() because we don't necessarily care about order.
-        CollectionAssert.AreEquivalent(expectedCompletions, results);
+        try
+        {
+            Assert.IsTrue(results.Length <= AutoCompleteHelper.MaxResults);
+            Assert.IsTrue(expectedCompletions.Length <= AutoCompleteHelper.MaxResults);
+            CollectionAssert.AreEqual(expectedCompletions, results);
+        }
+        catch (AssertFailedException ex)
+        {
+            if (Debugger.IsAttached)
+                StringUtil.SetClipboard(JsonConvert.SerializeObject(results, Formatting.None));
+            throw;
+        }
     }
 
+
     [TestMethod]
-    public void TestComplete_Basic()
+    public void TestComplete_Basic() // Sort order: Earliest position of search, then alphabetical from there.
     {
-        AssertQueryReturns("a", ["api", "apim", "appinsights"]);
+        AssertQueryReturns("a", ["api", "apim", "appinsights", "BackScratcher", "CatRemover", "HackerHacker", "qa", "tags", "branches", "ShakeZuler"]);
 
-        AssertQueryReturns("b", ["BackScratcher", "branches"]);
+        AssertQueryReturns("b", ["BackScratcher", "branches", "web", "sqlDatabase"]);
 
-        AssertQueryReturns("c", ["CatRemover", "commits"]);
+        AssertQueryReturns("c", ["CatRemover", "commits", "BackScratcher", "HackerHacker", "MicRuler", "functions", "branches", "OldSchooler"]);
 
-        AssertQueryReturns("d", ["dev"]);
-        AssertQueryReturns("de", ["dev"]);
+        AssertQueryReturns("d", ["dev", "OldSchooler", "folder", "prod", "sqlDatabase"]);
+        AssertQueryReturns("de", ["dev", "folder"]);
         AssertQueryReturns("dev", ["dev"]);
 
         AssertQueryReturns("f", ["folder", "functions"]);
 
-        AssertQueryReturns("h", ["HackerHacker"]);
+        AssertQueryReturns("h", ["HackerHacker", "ShakeZuler", "pushes", "branches", "OldSchooler", "appinsights", "BackScratcher"]);
 
-        AssertQueryReturns("k", ["keyvault"]);
+        AssertQueryReturns("k", ["keyvault", "BackScratcher", "HackerHacker", "ShakeZuler"]);
 
-        AssertQueryReturns("m", ["MicRuler"]);
+        AssertQueryReturns("m", ["MicRuler", "commits", "apim", "CatRemover"]);
 
-        AssertQueryReturns("o", ["OldSchooler"]);
+        AssertQueryReturns("o", ["OldSchooler", "commits", "folder", "prod", "storage", "repo", "CatRemover", "functions"]);
 
-        AssertQueryReturns("p", ["prod", "pipelines", "pullrequests", "pushes"]);
+        AssertQueryReturns("p", ["pipelines", "prod", "pullrequests", "pushes", "api", "apim", "appinsights", "repo"]);
         AssertQueryReturns("pu", ["pullrequests", "pushes"]);
 
-        AssertQueryReturns("q", ["qa"]);
+        AssertQueryReturns("q", ["qa", "sqlDatabase", "sqlServer", "pullrequests"]);
 
-        AssertQueryReturns("r", ["releases", "repo"]);
+        AssertQueryReturns("r", ["releases", "repo", "branches", "prod", "url", "CatRemover", "MicRuler", "storage", "pullrequests", "folder"]);
 
-        AssertQueryReturns("s", ["ShakeZuler", "sln", "sqlDatabase", "sqlServer", "storage"]);
+        AssertQueryReturns("s", ["ShakeZuler", "sln", "sqlDatabase", "sqlServer", "storage", "pushes", "OldSchooler", "tags", "BackScratcher", "appinsights"]);
         AssertQueryReturns("sl", ["sln"]);
         AssertQueryReturns("sq", ["sqlDatabase", "sqlServer"]);
 
-        AssertQueryReturns("t", ["tags"]);
+        AssertQueryReturns("t", ["tags", "storage", "ut", "CatRemover", "functions", "commits", "sqlDatabase", "keyvault", "BackScratcher", "appinsights"]);
 
-        AssertQueryReturns("u", ["url", "ut"]);
+        AssertQueryReturns("u", ["url", "ut", "functions", "pullrequests", "pushes", "MicRuler", "keyvault", "ShakeZuler"]);
 
         AssertQueryReturns("w", ["web"]);
     }
@@ -100,60 +152,10 @@ public class AutoCompleteTests
     {
         AssertQueryReturns("dev keyvault backscrat", ["BackScratcher"]);
 
-        AssertQueryReturns("dev s", ["ShakeZuler", "sln", "sqlDatabase", "sqlServer", "storage"]);
-        AssertQueryReturns("dev ShakeZuler s", ["sln", "sqlDatabase", "sqlServer", "storage"]);
-        AssertQueryReturns("dev ShakeZuler sln s", ["sqlDatabase", "sqlServer", "storage"]);
-        AssertQueryReturns("dev ShakeZuler sln sqlDatabase s", ["sqlServer", "storage"]);
-        AssertQueryReturns("dev ShakeZuler sln sqlDatabase sqlServer s", ["storage"]);
-        AssertQueryReturns("dev ShakeZuler sln sqlDatabase sqlServer storage s", []);
-    }
-
-
-
-    internal static AutoCompleteHelper Autocomplete { get; private set; } = null!;
-    private static List<string> GetAutucompleteSource() // List<ToolSuite> tools
-    {
-        List<string> words =
-        [
-            "dev",
-            "qa",
-            "ut",
-            "prod",
-
-            "folder",
-            "sln",
-
-            "repo",
-            "commits",
-            "pushes",
-            "branches",
-            "tags",
-            "pullrequests",
-            "pipelines",
-            "releases",
-
-            "keyvault",
-            "appinsights",
-            "api",
-            "apim",
-            "web",
-            "url",
-            "functions",
-
-            "sqlServer",
-            "sqlDatabase",
-
-            "storage",
-
-            //.. tools.Select(x => x.ToolName.Replace(" ", "")),
-            "BackScratcher",
-            "HackerHacker",
-            "CatRemover",
-            "ShakeZuler",
-            "MicRuler",
-            "OldSchooler"
-        ];
-
-        return words;
+        AssertQueryReturns("dev b", ["BackScratcher", "branches", "web", "sqlDatabase"]);
+        AssertQueryReturns("dev backscratcher b", ["branches", "web", "sqlDatabase"]);
+        AssertQueryReturns("dev backscratcher branches b", ["web", "sqlDatabase"]);
+        AssertQueryReturns("dev backscratcher branches web b", ["sqlDatabase"]);
+        AssertQueryReturns("dev backscratcher branches web sqlDatabase b", []);
     }
 }
