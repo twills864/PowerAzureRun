@@ -1,8 +1,8 @@
-using AzureConfigParser;
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 using Community.PowerToys.Run.Plugin.PowerAzureRun.Properties;
 using ManagedCommon;
 using Microsoft.PowerToys.Settings.UI.Library;
+using PowerAzureRun.AzureConfigParser;
 using System.Windows.Controls;
 using Wox.Plugin;
 
@@ -13,9 +13,9 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun;
 /// <para></para>
 /// Per the <see href="https://github.com/microsoft/PowerToys/blob/main/doc/devdocs/modules/launcher/new-plugin-checklist.md">New Plugin Checklist</see>, "Do not use plugin name or PowerToys as prefixes for entities inside of the plugin project".
 /// </summary>
-public partial class ParPlugin : IPlugin, IPluginI18n, IContextMenu, ISettingProvider, IReloadable, IDisposable //, IDelayedExecutionPlugin
+public partial class Main : IPlugin, IPluginI18n, IContextMenu, ISettingProvider, IReloadable, IDisposable //, IDelayedExecutionPlugin
 {
-    public static ParPlugin Instance { get; private set; } = null!;
+    public static Main Instance { get; private set; } = null!;
     private static AutoCompleteHelper AutoComplete { get; set; } = null!;
 
     private const string MySetting = nameof(MySetting);
@@ -25,7 +25,7 @@ public partial class ParPlugin : IPlugin, IPluginI18n, IContextMenu, ISettingPro
     public string IconPath { get; private set; } = null!;
     private bool _disposed;
 
-    public ParPlugin()
+    public Main()
     {
         Instance = this;
         AutoComplete = AutoCompleteHelper.LoadFromConfig();
@@ -33,11 +33,11 @@ public partial class ParPlugin : IPlugin, IPluginI18n, IContextMenu, ISettingPro
     }
 
     private static readonly Lock TestLock = new();
-    public static ParPlugin InitForUnitTests()
+    public static Main InitForUnitTests()
     {
         lock(TestLock)
         {
-            Instance ??= new ParPlugin();
+            Instance ??= new Main();
             return Instance;
         }
     }

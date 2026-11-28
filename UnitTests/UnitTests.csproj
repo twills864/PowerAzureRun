@@ -18,7 +18,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AzureConfigParser\AzureConfigParser.csproj" />
     <ProjectReference Include="..\PowerAzureRun.Shared\PowerAzureRun.Shared.csproj" />
     <ProjectReference Include="..\PowerAzureRun\PowerAzureRun.csproj" />
   </ItemGroup>

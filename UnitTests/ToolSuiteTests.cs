@@ -1,4 +1,4 @@
-﻿using AzureConfigParser;
+﻿using PowerAzureRun.AzureConfigParser;
 using PowerAzureRun.Shared.Util;
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests;

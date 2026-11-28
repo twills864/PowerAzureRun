@@ -6,7 +6,7 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests;
 [TestClass]
 public class QueryTests
 {
-    internal static ParPlugin Plugin => PowerAzureRunTests.Plugin;
+    internal static Main Plugin => PowerAzureRunTests.Plugin;
 
     internal static readonly AutoCompleteHelper AutoCompleteHelper_Top100 = new AutoCompleteHelper(Words.Top100MostCommonWordsAlphabetized);
 

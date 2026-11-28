@@ -3,10 +3,10 @@
     <Platform Name="Any CPU" />
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="AzureConfigParser/AzureConfigParser.csproj">
+  <Project Path="PowerAzureRun.AzureConfigParser/PowerAzureRun.AzureConfigParser.csproj">
     <Platform Project="x64" />
   </Project>
-  <Project Path="Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests.csproj">
+  <Project Path="UnitTests/UnitTests.csproj">
     <Platform Project="x64" />
   </Project>
   <Project Path="PowerAzureRun.Shared/PowerAzureRun.Shared.csproj">

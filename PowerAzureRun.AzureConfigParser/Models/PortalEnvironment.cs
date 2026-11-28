@@ -1,4 +1,4 @@
-﻿namespace AzureConfigParser.Models;
+﻿namespace PowerAzureRun.AzureConfigParser.Models;
 
 public enum PortalEnvironment
 {

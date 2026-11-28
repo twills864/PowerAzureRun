@@ -1,10 +1,10 @@
-﻿using AzureConfigParser.Models.StringSuites;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
+using PowerAzureRun.AzureConfigParser.Models.StringSuites;
 using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
-using static AzureConfigParser.AzureConfig;
+using static PowerAzureRun.AzureConfigParser.AzureConfig;
 
-namespace AzureConfigParser.Models;
+namespace PowerAzureRun.AzureConfigParser.Models;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class DevOpsSuite

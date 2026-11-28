@@ -1,4 +1,4 @@
-﻿using AzureConfigParser.Models;
+﻿using PowerAzureRun.AzureConfigParser.Models;
 using PowerAzureRun.Shared.Util;
 using System.Reflection;
 

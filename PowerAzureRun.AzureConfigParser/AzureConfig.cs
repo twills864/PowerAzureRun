@@ -1,11 +1,11 @@
-﻿using AzureConfigParser.Models;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
+using PowerAzureRun.AzureConfigParser.Models;
 using PowerAzureRun.Shared.Extensions;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
 
-namespace AzureConfigParser;
+namespace PowerAzureRun.AzureConfigParser;
 
 public static class AzureConfig
 {

@@ -15,7 +15,7 @@ public class ResultTests
     public void FillBoilerplate_SetsExpectedProperties()
     {
         var result = new Result().FillBoilerplate();
-        Assert.AreEqual(ParPlugin.Instance.IconPath, result.IcoPath);
+        Assert.AreEqual(Main.Instance.IconPath, result.IcoPath);
         Assert.IsInstanceOfType<ParContextData>(result.ContextData);
     }
 

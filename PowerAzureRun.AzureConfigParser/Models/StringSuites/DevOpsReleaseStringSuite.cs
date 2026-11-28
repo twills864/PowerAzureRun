@@ -2,7 +2,7 @@
 using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 
-namespace AzureConfigParser.Models.StringSuites;
+namespace PowerAzureRun.AzureConfigParser.Models.StringSuites;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public class DevOpsReleaseStringSuite

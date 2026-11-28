@@ -1,4 +1,4 @@
-using AzureConfigParser;
+using PowerAzureRun.AzureConfigParser;
 using PowerAzureRun.Shared.Extensions;
 using Wox.Plugin;
 

@@ -7,7 +7,7 @@ using Wox.Plugin;
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun;
 
-public partial class ParPlugin : IPlugin, IContextMenu //, IDelayedExecutionPlugin
+public partial class Main : IPlugin, IContextMenu //, IDelayedExecutionPlugin
 {
     /// <summary>
     /// Return a filtered list, based on the given query.
@@ -36,11 +36,11 @@ public partial class ParPlugin : IPlugin, IContextMenu //, IDelayedExecutionPlug
 
     private void LoadInstantResults(List<Result> results, Query query)
     {
-        if (query.ActionKeyword == ParPlugin.PluginMetadataActionKeyword && string.IsNullOrEmpty(query.Search))
+        if (query.ActionKeyword == Main.PluginMetadataActionKeyword && string.IsNullOrEmpty(query.Search))
         {
             results.Add(new Result
             {
-                Title = ParPlugin.PluginMetadata.Name,
+                Title = Main.PluginMetadata.Name,
                 SubTitle = $"EX: dev qa keyvault api MyApp",
                 QueryTextDisplay = "dev",
 

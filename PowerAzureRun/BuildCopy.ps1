@@ -40,8 +40,7 @@ powershell {
 			$files = @(
 				"Community.PowerToys.Run.Plugin.$safeProjectName.deps.json",
 				"Community.PowerToys.Run.Plugin.$safeProjectName.dll",
-				"../../../../../AzureConfigParser/bin/$config/net10.0-windows/AzureConfigParser.dll",
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/$config/net10.0-windows/Newtonsoft.Json.dll",
+				"../../../../../PowerAzureRun.AzureConfigParser/bin/x64/$config/net10.0-windows/PowerAzureRun.AzureConfigParser.dll",
 				'plugin.json',
 				'Images',
 				"$safeProjectName.Shared.dll"

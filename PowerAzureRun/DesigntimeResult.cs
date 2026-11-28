@@ -81,7 +81,7 @@ public class DesignTimeResult
 
 
 #if !BUILDING
-public partial class ParPlugin : IPlugin, IContextMenu //, IDelayedExecutionPlugin
+public partial class Main : IPlugin, IContextMenu //, IDelayedExecutionPlugin
 {
     List<Wox.Plugin.Result> IPlugin.Query(Wox.Plugin.Query query) => default;
     //List<Wox.Plugin.Result> IDelayedExecutionPlugin.Query(Wox.Plugin.Query query, bool delayedExecution) => default;

@@ -61,9 +61,13 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\AzureConfigParser\AzureConfigParser.csproj" />
+      <ProjectReference Include="..\PowerAzureRun.AzureConfigParser\PowerAzureRun.AzureConfigParser.csproj" />
       <ProjectReference Include="..\PowerAzureRun.Shared\PowerAzureRun.Shared.csproj" />
     </ItemGroup>
+
+    <PropertyGroup> <!-- Removes the need to manually copy Newtonsoft dll -->
+        <EnableDynamicLoading>true</EnableDynamicLoading>
+    </PropertyGroup>
 
     <Target Name="PostBuild_CopyToPowerToys" AfterTargets="Build">
         <PropertyGroup>

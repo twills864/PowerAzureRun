@@ -1,6 +1,6 @@
-﻿using AzureConfigParser;
-using AzureConfigParser.Models;
-using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
+﻿using Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
+using PowerAzureRun.AzureConfigParser;
+using PowerAzureRun.AzureConfigParser.Models;
 using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 

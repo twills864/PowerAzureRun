@@ -15,7 +15,7 @@ public static class RunExtensions
         public Result FillBoilerplate()
         {
             // No dynamic icon functionality at this time.
-            result.IcoPath = ParPlugin.Instance.IconPath;
+            result.IcoPath = Main.Instance.IconPath;
             // Could also be set to a function that returns an ImageSource.
             //result.Icon = RandomImageSourceFactory.CreateRandomPixels256;
             //result.Icon = RandomImageSourceFactory.CreateRandomPixels256Animated;
@@ -63,11 +63,11 @@ public static class RunExtensions
             //result.SubTitleHighlightData = default;
 
             // These are set for you when loading results. 
-            //result.PluginDirectory = $"ParPluginDirectory";
-            //result.Metadata = ParPlugin.PluginMetadata;
+            //result.PluginDirectory = "ParPluginDirectory";
+            //result.Metadata = Main.PluginMetadata;
 
             // Whether or not PowerToys Run will boost this result's score based on usage data.
-            // Run normally gives a score boost to options that you pick oftern and/or recently.
+            // Run normally gives a score boost to options that you pick often and/or recently.
             //DisableUsageBasedScoring = false'
 
             return result;

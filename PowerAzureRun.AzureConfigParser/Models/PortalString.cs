@@ -2,7 +2,7 @@
 using PowerAzureRun.Shared.Util;
 using System.Diagnostics;
 
-namespace AzureConfigParser.Models;
+namespace PowerAzureRun.AzureConfigParser.Models;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 [DebuggerTypeProxy(typeof(PortalStringDebuggerView))]
