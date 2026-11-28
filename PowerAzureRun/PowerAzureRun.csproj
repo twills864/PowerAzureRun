@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net9.0-windows</TargetFramework>
+        <TargetFramework>net10.0-windows</TargetFramework>
         <UseWPF>true</UseWPF>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
@@ -57,7 +57,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.96.1" />
+        <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" />
     </ItemGroup>
 
     <ItemGroup>
@@ -67,7 +67,7 @@
 
     <Target Name="PostBuild_CopyToPowerToys" AfterTargets="Build">
         <PropertyGroup>
-            <DebugPs1>$(MSBuildProjectDirectory)\debug.ps1</DebugPs1>
+            <DebugPs1>$(MSBuildProjectDirectory)\BuildCopy.ps1</DebugPs1>
 
             <!-- Prefer PowerShell 7 if installed; fallback to Windows PowerShell -->
             <PowerShellExe Condition="'$(PowerShellExe)'=='' and Exists('$(ProgramFiles)\PowerShell\7\pwsh.exe')">$(ProgramFiles)\PowerShell\7\pwsh.exe</PowerShellExe>
@@ -75,6 +75,6 @@
         </PropertyGroup>
 
         <Message Importance="high" Text="Running debug script: $(DebugPs1) via $(PowerShellExe)" />
-        <Exec Command="&quot;$(PowerShellExe)&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;$(DebugPs1)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="false" />
+        <Exec Command="&quot;$(PowerShellExe)&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;$(DebugPs1)&quot; -Configuration $(Configuration)" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="false" />
     </Target>
 </Project>

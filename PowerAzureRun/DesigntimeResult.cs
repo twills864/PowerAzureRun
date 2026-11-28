@@ -12,6 +12,11 @@ using Wox.Plugin;
 
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun;
 
+/// <summary>
+/// <see cref="Wox.Plugin.Result"/> contains a lot of bloat for what this plugin is trying to do.<br/>
+/// This proxy class hides irrelevant properties while coding, and adds useful summary comments.<br/>
+/// <i>(I'm aware that this practice is <b>wildly</b> unethical.)</i>
+/// </summary>
 public class DesignTimeResult
 {
     public string Title { get; set; }

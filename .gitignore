@@ -361,6 +361,3 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-
-# This file always seems to be modified, even directly after a checkin.
-/Config.sanitized.xlsx

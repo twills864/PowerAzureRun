@@ -34,17 +34,16 @@ public class DevOpsPipelineStringSuite
     #region Debugger Display
     private string GetDebuggerDisplay()
     {
-
         var notNullNames = new (string? environment, string name)[]
             {
-                    (Dev_Gated, "Dev (Gated)"),
-                    (QA_CI, "QA (CI)"),
-                    (UT_Prod_Release, "UT/Prod (Release)"),
+                (Dev_Gated, "Dev (Gated)"),
+                (QA_CI, "QA (CI)"),
+                (UT_Prod_Release, "UT/Prod (Release)"),
             }
             .Where(tuple => tuple.environment != null)
             .Select(tuple => tuple.name.Bold());
         string apps = notNullNames.Any() ? string.Join("/", notNullNames) : "<None>".Italic()!;
         return $"{{{_Parent} - {apps}}}";
     }
-    #endregion
+    #endregion // Debugger Display
 }

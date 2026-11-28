@@ -49,7 +49,7 @@ public class AutoCompleteTests
         "ShakeZuler",
         "MicRuler",
         "OldSchooler"
-        #endregion
+        #endregion // "dev", ...
     ]);
 
     [ClassInitialize]
@@ -96,7 +96,7 @@ public class AutoCompleteTests
             Assert.IsTrue(expectedCompletions.Length <= AutoCompleteHelper.MaxResults);
             CollectionAssert.AreEqual(expectedCompletions, results);
         }
-        catch (AssertFailedException ex)
+        catch (AssertFailedException)
         {
             if (Debugger.IsAttached)
                 StringUtil.SetClipboard(JsonConvert.SerializeObject(results, Formatting.None));

@@ -2,7 +2,6 @@
 using PowerAzureRun.Shared.Util;
 using System.Reflection;
 
-
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests;
 
 #pragma warning disable VSSpell001 // Spell Check
@@ -30,8 +29,7 @@ public sealed class PortalStringTests
 
     /// <summary>
     /// This is the meat of <see cref="TestParsing"/>.<br/>
-    /// We want to reuse the exact same functionality in <see cref="TestDecoupling"/>, because in this context,
-    /// coupled portal strings should ignore everything past the first URL.<br/>
+    /// We want to reuse the exact same functionality in <see cref="TestDecoupling"/>, because in this context, coupled portal strings should ignore everything past the first URL.<br/>
     /// (Multiple URLs are a very niche use case; we really don't want to bend over backwards to accommodate them flawlessly.)
     /// </summary>
     private void TestDevMyOrgMyToolKv(PortalString devMyOrgMyToolKv)

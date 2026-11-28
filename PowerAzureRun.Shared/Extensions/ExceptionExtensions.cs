@@ -4,14 +4,17 @@ namespace PowerAzureRun.Shared.Extensions;
 
 public static class ExceptionExtensions
 {
-    public static MessageBoxResult Prompt(this Exception exception, MessageBoxButton messageBoxButton = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.Error)
+    extension(Exception exception)
     {
-        return MessageBox.Show($"{exception.Message}\r\n\r\n{exception.StackTrace}", $"[PowerAzureRun] {exception.GetType().Name}", messageBoxButton, image);
-    }
+        public MessageBoxResult Prompt(MessageBoxButton messageBoxButton = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.Error)
+        {
+            return MessageBox.Show($"{exception.Message}\r\n\r\n{exception.StackTrace}", $"[PowerAzureRun] {exception.GetType().Name}", messageBoxButton, image);
+        }
 
-    public static Exception Show(this Exception exception)
-    {
-        Prompt(exception);
-        return exception;
+        public Exception Show()
+        {
+            Prompt(exception);
+            return exception;
+        }
     }
 }

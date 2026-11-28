@@ -12,12 +12,11 @@ public class AutoCompleteHelper
 
     public AutoCompleteHelper(IEnumerable<string> words)
     {
-        Autocomplete = new List<string>(words);
+        Autocomplete = [.. words];
     }
 
     /// <summary>
-    /// Searches for autocomplete suggestions based on the last term in the query,
-    /// while excluding any previously entered terms.
+    /// Searches for autocomplete suggestions based on the last term in the query, while excluding any previously entered terms.
     /// </summary>
     /// <returns><example><code>Complete("a dev keyvault backscrat") == ["BackScratcher"]</code></example></returns>
     public IEnumerable<string> Complete(Query query, int maxResults = MaxResults)
@@ -47,17 +46,21 @@ public class AutoCompleteHelper
     }
 
     private static readonly string[] SearchWords = [
+        // Plugin commands
         "plugin_reload", // Reload the configuration
         "plugin_config", // Open the config of this plugin
 
+        // Environments
         "dev",
         "qa",
         "ut",
         "prod",
 
+        // Local files
         "folder",
         "sln",
 
+        // Dev Ops
         "repo",
         "commits",
         "pushes",

@@ -31,6 +31,6 @@ public static class RandomUtil
         for (int i = 0; i < str.Length; i++)
             hashCode = hashCode * -1521134295 + str[i].GetHashCode();
 
-        return hashCode & 0x7FFFFFFF; // Make off the signed bit
+        return hashCode & 0x7FFFFFFF; // Mask off the signed bit
     }
 }

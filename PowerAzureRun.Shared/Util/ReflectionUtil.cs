@@ -18,4 +18,3 @@ public static class ReflectionUtil
         type.GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, value);
     }
 }
-

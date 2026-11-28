@@ -14,6 +14,9 @@ public static class PortalEnvironmentUtil
 {
     public static PortalEnvironment ToEnvironment(string environmentName)
     {
+        if (string.IsNullOrWhiteSpace(environmentName))
+            return PortalEnvironment.Unknown;
+
         string trimmed = environmentName.Trim();
 
         if (trimmed.Equals("dev", StringComparison.OrdinalIgnoreCase))

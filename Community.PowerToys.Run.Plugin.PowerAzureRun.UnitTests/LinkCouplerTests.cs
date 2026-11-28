@@ -1,6 +1,5 @@
 ﻿using PowerAzureRun.Shared.Util;
 
-
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests;
 
 [TestClass]
@@ -138,5 +137,5 @@ public sealed class LinkCouplerTests
         string result = LinkCoupler.FirstDecoupledLink($"https://foo.com{S}https://bar.com{S}https://baz.com");
         Assert.AreEqual("https://foo.com", result);
     }
-    #endregion
+    #endregion // Shamelessly written by AI
 }

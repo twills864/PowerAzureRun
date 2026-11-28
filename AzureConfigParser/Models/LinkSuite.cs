@@ -14,7 +14,7 @@ public class LinkSuite : Dictionary<string, PortalStringSuite>
     [JsonIgnore]
     public string ToolName => _Root.ToolName;
 
-    public IEnumerable<PortalStringSuite> GetNonNullLinks() => this.Values.Where(x => x is not null);
+    public IEnumerable<PortalStringSuite> GetNonNullLinks() => Values.Where(x => x is not null);
 
     [JsonIgnore]
     public ToolSuite _Root { get; set; } = null!;
@@ -35,5 +35,5 @@ public class LinkSuite : Dictionary<string, PortalStringSuite>
         .Select(portalStrings => portalStrings?.ResourceName)
         .Where(name => name is not null)
         .FirstOrDefault("<None>")!;
-    #endregion DebuggerDisplay
+    #endregion // DebuggerDisplay
 }

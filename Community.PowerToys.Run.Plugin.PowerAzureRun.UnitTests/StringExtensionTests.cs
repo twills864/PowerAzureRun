@@ -1,6 +1,5 @@
 ﻿using PowerAzureRun.Shared.Util;
 
-
 namespace Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests;
 
 #pragma warning disable VSSpell001 // Spell Check

@@ -14,14 +14,14 @@ public class PortalString
     /// </summary>
     public string? Url
     {
-        get => url;
+        get;
         private set
         {
-            url = value;
-            if (url is null)
+            field = value;
+            if (field is null)
                 return;
 
-            string first = LinkCoupler.FirstDecoupledLink(url);
+            string first = LinkCoupler.FirstDecoupledLink(field);
             UrlSplit = first.Split("/", StringSplitOptions.RemoveEmptyEntries);
         }
     }
@@ -29,22 +29,21 @@ public class PortalString
     /// <summary><example><code>
     ///  [0] = https:
     ///  [1] = portal.azure.com
-    ///  [2] = #@myorg.onmicrosoft.com ✨
+    ///  [2] = #@myorg.onmicrosoft.com✨
     ///  [3] = resource
     ///  [4] = subscriptions
-    ///  [5] = ffffffff-ffff-ffff-ffff-ffffffffffff ✨
+    ///  [5] = ffffffff-ffff-ffff-ffff-ffffffffffff✨
     ///  [6] = resourceGroups
-    ///  [7] = Dev-MyResourceGroup ✨
+    ///  [7] = Dev-MyResourceGroup✨
     ///  [8] = providers
-    ///  [9] = Microsoft.KeyVault ✨
-    /// [10] = vaults ✨
-    /// [11] = dev-myorg-mytool-kv ✨
-    /// [12] = secrets ✨ (optional)
+    ///  [9] = Microsoft.KeyVault✨
+    /// [10] = vaults✨
+    /// [11] = dev-myorg-mytool-kv✨
+    /// [12] = secrets✨ <i>(optional)</i>
     /// </code></example></summary>
     private string[] UrlSplit { get; set; } = NullSplit;
-
-
     private static readonly string[] NullSplit = Enumerable.Repeat<string>(null!, 13).ToArray();
+
     public PortalString() { }
     public PortalString(string? url) => Url = url;
     public static PortalString FromMultiple(IEnumerable<string?> urls) => new PortalString(LinkCoupler.Couple(urls));
@@ -83,7 +82,7 @@ public class PortalString
 
     /// <summary>
     /// <example><code>secrets</code></example>
-    /// <para>Represents the default subpage to navigate to.</para>
+    /// <para>Optional default subpage to navigate to.</para>
     /// </summary>
     public string? NavigateTo => UrlSplit.Length >= 13 ? UrlSplit[12] : null;
 
@@ -96,13 +95,9 @@ public class PortalString
     {
         return $"🔗{(ResourceName ?? "<null>").Italic()}";
     }
-    private class PortalStringDebuggerView
+    private class PortalStringDebuggerView(PortalString ps)
     {
-        private PortalString s;
-        public PortalStringDebuggerView(PortalString list)
-        {
-            this.s = list;
-        }
+        private readonly PortalString s = ps;
 
         public string? Url => s.Url;
         public string? FriendlyName => s.FriendlyName;
@@ -115,7 +110,7 @@ public class PortalString
         public string _11_ResourceName => s.ResourceName;
         public string? _12_NavigateTo => s.NavigateTo;
     }
-    #endregion
+    #endregion // Debugger Display
 
     #region FriendlyName
     // TODO: Improve this algorithm
@@ -348,12 +343,13 @@ public class PortalString
         {"Microsoft.DesktopVirtualization/applicationGroups", "Virtual desktop application group"},
         {"Microsoft.DesktopVirtualization/workspaces", "Virtual desktop workspace"},
         {"Microsoft.DesktopVirtualization/scalingPlans", "Virtual desktop scaling plan"},
-        #endregion
+        #endregion // ...
     };
-    private string? url;
-    #endregion
+    #endregion // FriendlyName
 }
 
+// Parses a PortalString from JSON.
+// Handles either a single URL, or an array of URLs.
 public sealed class PortalStringJsonConverter : JsonConverter<PortalString>
 {
     public override void WriteJson(JsonWriter writer, PortalString? value, JsonSerializer serializer)

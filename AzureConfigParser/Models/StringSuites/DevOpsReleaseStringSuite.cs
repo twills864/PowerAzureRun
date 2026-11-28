@@ -34,17 +34,16 @@ public class DevOpsReleaseStringSuite
     #region Debugger Display
     private string GetDebuggerDisplay()
     {
-
         var notNullNames = new (string? environment, string name)[]
             {
-                    (Dev, "Dev"),
-                    (QA, "QA"),
-                    (UT_Prod, "UT/Prod"),
+                (Dev, "Dev"),
+                (QA, "QA"),
+                (UT_Prod, "UT/Prod"),
             }
             .Where(tuple => tuple.environment != null)
             .Select(tuple => tuple.name.Bold());
         string apps = notNullNames.Any() ? string.Join("/", notNullNames) : "<None>".Italic()!;
         return $"{{{_Parent} - {apps}}}";
     }
-    #endregion
+    #endregion // Debugger Display
 }

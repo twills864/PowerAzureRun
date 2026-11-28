@@ -12,17 +12,21 @@ namespace Community.PowerToys.Run.Plugin.PowerAzureRun.Classes;
 
 public class ResultParser
 {
+    // Plugin commands
     public bool UsePluginReload { get; set; }
     public bool UsePluginConfig { get; set; }
 
+    // Environments
     public bool UseDev { get; set; }
     public bool UseQA { get; set; }
     public bool UseUT { get; set; }
     public bool UseProd { get; set; }
 
+    // Local files
     public bool UseFolder { get; set; }
     public bool UseSln { get; set; }
 
+    // Dev Ops
     public bool UseRepo { get; set; }
     public bool UseCommits { get; set; }
     public bool UsePushes { get; set; }
@@ -32,9 +36,12 @@ public class ResultParser
     public bool UsePipelines { get; set; }
     public bool UseReleases { get; set; }
 
+    // Registered cloud computing services, etc.
+    // Ex: ["AppInsights", "KeyVault", ...]
     private List<string> UsedLinkKeys { get; set; } = new();
     public bool IsLinkUsed(string key) => UsedLinkKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
 
+    // User-configured tools
     public List<ToolSuite> UsedToolSuites { get; set; } = [];
     public string? ErrorMessage
     {
@@ -49,20 +56,25 @@ public class ResultParser
 
 
 
-    public bool HasEnv => UseDev || UseQA || UseUT || UseProd;
-    public bool HasTool => UsedToolSuites.Any();
-
-    public bool HasStaticAction => UsePluginConfig || UsePluginReload;
+    public bool HasStaticAction => UsePluginConfig || UsePluginReload; // Action that needs no parameters
     public bool HasLocalAction => UseFolder || UseSln;
+    
     public bool HasDevOpsAction => UseRepo || UseCommits || UsePushes || UseBranches || UseTags || UsePullRequests || UsePipelines || UseReleases;
     public bool HasLinkAction => UsedLinkKeys.Any();
     public bool HasAction => HasLocalAction || HasDevOpsAction || HasLinkAction;
 
+    public bool HasTool => UsedToolSuites.Any();
 
+    public bool HasEnv => UseDev || UseQA || UseUT || UseProd;
     public bool NeedsEnv => HasLinkAction || UsePipelines || UseReleases;
-    public bool IsValid => HasStaticAction ? true : HasTool && HasAction && ErrorMessages is null
-        && (!NeedsEnv || HasEnv);
 
+    /// <summary>
+    /// A result is valid if: <br/>
+    /// - It has a static action (an action that needs no parameters); OR: <br/>
+    /// - It has a tool, an action, and no error messages; and either has an environment, or doesn't need one.
+    /// </summary>
+    public bool IsValid => HasStaticAction ? true
+        : HasTool && HasAction && ErrorMessages is null && (HasEnv || !NeedsEnv);
 
 
     public static bool TryParseResult(Result result, out ResultParser parsed)
@@ -129,10 +141,10 @@ public class ResultParser
             else if (term == "releases")
                 parsed.UseReleases = true;
 
-            else if (AzureConfig.IsLinkKey(term))
+            else if (AzureConfig.IsLinkKey(term)) // Matches "AppInsights", "KeyVault", etc.
                 parsed.UsedLinkKeys.Add(term);
 
-            else if (TryGetToolsuite(term, out ToolSuite? toolSuite))
+            else if (TryGetToolsuite(term, out ToolSuite? toolSuite)) // Matches "BackScratcher", "CatRemover", etc.
                 parsed.UsedToolSuites.Add(toolSuite!);
 
             else
@@ -151,7 +163,6 @@ public class ResultParser
         return toolSuite != default;
     }
 
-
     public async Task OpenLinksAsync()
     {
         (List<string> fileLinks, List<string> webLinks) = GetLinksToOpen();
@@ -167,7 +178,11 @@ public class ResultParser
         {
             Clipboard.SetText(joined);
 
-            if (MessageBox.Show(joined, "[DEBUG] Opening:", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.OK) == MessageBoxResult.Cancel)
+            if (MessageBox.Show($"(⚠️ 𝗖𝗼𝗺𝗽𝗶𝗹𝗲 𝗶𝗻 𝗥𝗲𝗹𝗲𝗮𝘀𝗲 𝗰𝗼𝗻𝗳𝗶𝗴𝘂𝗿𝗮𝘁𝗶𝗼𝗻 𝘁𝗼 𝗱𝗶𝘀𝗮𝗯𝗹𝗲 𝗱𝗲𝗯𝘂𝗴 𝗺𝗼𝗱𝗲. ⚠️)" +
+                $"\r\n\r\n(Debug mode also opens links as otherwise-blank web pages containing the link, rather than the link itself.)" +
+                $"\r\n\r\n_____________________________________________" +
+                $"\r\nOpening:" +
+                $"\r\n\r\n{joined}", "[PowerAzureRun DEBUG]", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.OK) == MessageBoxResult.Cancel)
                 return;
         }
 #endif
@@ -231,12 +246,13 @@ public class ResultParser
                 }
             }
 
+            
             static string TransformLink(string link)
             {
 #if !DEBUG
                 return link;
 #else
-                // Display the link as text on an otherwise blank page.
+                // In debug, display the link as text on an otherwise blank page.
                 string resourceName;
                 try
                 {
@@ -316,7 +332,7 @@ public class ResultParser
         var fileLinks = new HashSet<string>();
         var webLinks = new HashSet<string>();
 
-
+        // Adds the given link to the given set.
         void _Add(string link, HashSet<string> links)
         {
             if (string.IsNullOrWhiteSpace(link))
@@ -328,6 +344,8 @@ public class ResultParser
             links.AddRange(decoupled);
         }
 
+        // Adds the given link to the given set if the test is true.
+        // Defaults to the webLinks set if no set is specified; user may override to fileLinks set.
         void AddIf(bool test, string? link, HashSet<string>? links = null)
         {
             if (!test)
@@ -335,6 +353,7 @@ public class ResultParser
             _Add(link!, links ?? webLinks);
         }
 
+        // Adds the given portal string suite to the webLinks set if the test is true.
         void AddPortalStringSuiteIf(bool test, PortalStringSuite? suite)
         {
             if (!test || suite == null)
@@ -348,8 +367,11 @@ public class ResultParser
 
         foreach (var suite in UsedToolSuites)
         {
+            // Local files
             AddIf(UseFolder, suite.Folder, fileLinks);
             AddIf(UseSln, suite.Solution, fileLinks);
+
+            // Dev Ops
             AddIf(UseRepo, suite.DevOps.Repo);
             AddIf(UseCommits, suite.DevOps.Commits);
             AddIf(UsePushes, suite.DevOps.Pushes);
@@ -371,6 +393,8 @@ public class ResultParser
                 AddIf(UseUT || UseProd, suite.DevOps.Releases.UT_Prod);
             }
 
+            // Registered cloud computing services, etc.
+            // Ex: ["AppInsights", "KeyVault", ...]
             foreach ((string key, PortalStringSuite val) in suite.Links)
                 AddPortalStringSuiteIf(IsLinkUsed(key), val);
         }

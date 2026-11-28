@@ -1,10 +1,17 @@
+## ℹ️ This repo and README is based on GitHub user 8LWXpg's repo <a href="https://github.com/8LWXpg/PowerToysRun-DotnetPluginTemplate">PowerToysRun-DotnetPluginTemplate</a>. ℹ️
+
+___
 # TJ's TODO List
-* Actually make DynamicPlugin.props work so that the plugin won't break when PowerToys updates.
-* Add search aliases
-    * `kv` for "Key Vault"
-    * Configurable aliases for a tool (`cr` could find "Cat Remover", for example)
-* Different icons depending on last search item (Key Vault key for `keyvault`)
-* Add default suggestions when there's not yet a last search term
+* 🌐 Add Firefox support.
+* 🔗 Add search aliases.
+    * Link aliases. (Ex: `kv` for "Key Vault".)
+    * User tool aliases. (Ex: `cr` for "Cat Remover".)
+        *  Could include custom aliases, and/or automatic aliases based on the tool name.
+* 🖼️ Different icons depending on last search item. (Ex: `🗝️` Key Vault key for `keyvault`).
+* ➡️ Add default suggestions when there's not yet a last search term.
+---
+
+<!-- Original README below  -->
 
 
 ![title image](https://github.com/8LWXpg/PowerToysRun-PluginTemplate/assets/105704427/0a6476f8-91b0-4245-be5b-9ec51f4a6a76)

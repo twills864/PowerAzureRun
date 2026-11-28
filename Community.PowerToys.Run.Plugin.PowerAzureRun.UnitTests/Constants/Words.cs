@@ -104,6 +104,6 @@ internal static class Words
         "year",
         "you",
         "your",
-        #endregion
+        #endregion // "a", ...
     ];
 }

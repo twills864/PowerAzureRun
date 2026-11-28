@@ -1,11 +1,16 @@
 # this script (no longer) uses [gsudo](https://github.com/gerardog/gsudo)
 
+param(
+	[ValidateSet('Debug', 'Release')]
+	[string]$Configuration = 'Debug'
+)
+
 Push-Location
 Set-Location $PSScriptRoot
 
 # no longer needs sudo
 powershell {
-	param($dir)
+	param($dir, $config)
 
 	$maxRetries = 2
 	$attempt = 0
@@ -29,24 +34,21 @@ powershell {
 			$ptPath = Join-Path $env:LOCALAPPDATA 'PowerToys'
 			$projectName = 'PowerAzureRun'
 			$safeProjectName = 'PowerAzureRun'
-			$debug = Join-Path $dir 'bin\x64\Debug\net9.0-windows'
+			$binDir = Join-Path $dir "bin\x64\$config\net10.0-windows"
 			$dest = "$env:LOCALAPPDATA\Microsoft\PowerToys\PowerToys Run\Plugins\$projectName"
 
 			$files = @(
 				"Community.PowerToys.Run.Plugin.$safeProjectName.deps.json",
 				"Community.PowerToys.Run.Plugin.$safeProjectName.dll",
-				"../../../../../AzureConfigParser/bin/Debug/net9.0-windows/AzureConfigParser.dll",
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Newtonsoft.Json.dll",
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/Wox.Plugin.dll",
-				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/Debug/net9.0-windows/PowerToys.Settings.UI.Lib.dll",
+				"../../../../../AzureConfigParser/bin/$config/net10.0-windows/AzureConfigParser.dll",
+				"../../../../../Community.PowerToys.Run.Plugin.PowerAzureRun.UnitTests/bin/$config/net10.0-windows/Newtonsoft.Json.dll",
 				'plugin.json',
 				'Images',
 				"$safeProjectName.Shared.dll"
 			)
-			Write-Host "TODO: DynamicPlugin.props might not be working as intended. I don't believe I should have to manually copy `"$safeProjectName.Shared.dll`" over" -ForegroundColor Yellow
 
-			Write-Host "Deploying from: $debug" -ForegroundColor Yellow
-			Set-Location $debug
+			Write-Host "Deploying $config from: $binDir" -ForegroundColor Yellow
+			Set-Location $binDir
 
 			New-Item -ItemType Directory -Path $dest -Force | Out-Null
 			Copy-Item $files $dest -Recurse -Force -ErrorAction Stop
@@ -63,14 +65,9 @@ powershell {
 				Write-Host "All retries exhausted." -ForegroundColor Red
 				Write-Host $_
 				(New-Object -ComObject WScript.Shell).Popup($_)
-
-				#$_filePath = Join-Path $dest $files[0]
-				#$fileLocksmithExe = Join-Path $env:LOCALAPPDATA 'PowerToys\WinUI3Apps\PowerToys.FileLocksmithUI.exe'
-
-				#Start-Process -FilePath $fileLocksmithExe -ArgumentList @($_filePath)
 			}
 		}
 	}
-} -args $PSScriptRoot > $null
+} -args $PSScriptRoot, $Configuration > $null
 
 Pop-Location

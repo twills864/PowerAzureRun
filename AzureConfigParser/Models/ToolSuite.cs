@@ -25,7 +25,7 @@ public class ToolSuite
     public string? Folder { get; set; }
 
     /// <summary>
-    /// <example><code>C:/Users/me/source/repos/MyTool/MyOrg.MyProject.MyTool/MyOrg.MyProject.MyTool.sln</code></example>
+    /// <example><code>C:/Users/me/source/repos/MyTool/MyOrg.MyProject.MyTool/MyOrg.MyProject.MyTool.slnx</code></example>
     /// </summary>
     [JsonConverter(typeof(LinkCoupler.CoupledStringConverter))]
     public string? Solution { get; set; }
@@ -42,6 +42,7 @@ public class ToolSuite
         return this;
     }
 
+    /// <summary>Creates a dummy ToolSuite for demonstration purposes.</summary>
     public static ToolSuite CreateFake(string toolName, bool randomizeNumbers = false)
     {
         try

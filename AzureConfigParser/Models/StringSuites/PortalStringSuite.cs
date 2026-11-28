@@ -25,6 +25,7 @@ public class PortalStringSuite
     }
     public IEnumerable<PortalString> NonNullEnvironmentStrings() => AllEnvironmentStrings()!.Where(x => x is not null)!;
     public IEnumerable<string> AllUrls() => AllEnvironmentStrings().Select(x => x?.Url).Where(x => x is not null)!;
+
     [JsonIgnore]
     private ToolSuite _Root { get; set; } = null!;
     public void FillRoot(ToolSuite root)
@@ -44,7 +45,9 @@ public class PortalStringSuite
             return "<None>";
 
         string name;
-        if (!env.ResourceName.Contains("-"))
+        if (env.ResourceName.Contains("-"))
+            name = env.ResourceName.SubstringAfter("-");
+        else
         {
             int startIndex;
             if (env.ResourceName.StartsWith("dev"))
@@ -58,10 +61,6 @@ public class PortalStringSuite
             else
                 return env.ResourceName;
             name = env.ResourceName.Substring(startIndex);
-        }
-        else
-        {
-            name = env.ResourceName.SubstringAfter("-");
         }
 
         return $"{{{_Root.ToolName} - {name.Bold()}}}";
@@ -78,5 +77,5 @@ public class PortalStringSuite
         //string envs = notNull.Any() ? string.Join("/", notNull) : "<None>".Italic();
         //return $"{{{_Root.ToolName} - {envs}}}";
     }
-    #endregion
+    #endregion // Debugger Display
 }

@@ -38,11 +38,15 @@ public static class AzureConfig
 
     public static List<ToolSuite> ToolSuites => Instance.ToolSuites;
 
-
+    /// <summary>
+    /// A set of registered cloud computing services, etc. to open with a given tool.<br/>
+    /// Ex: ["AppInsights", "KeyVault", ...]
+    /// </summary>
+    private static readonly HashSet<string> RegisteredLinkKeys = new(StringComparer.OrdinalIgnoreCase);
     public static IEnumerable<string> GetRegisteredLinkKeys() => RegisteredLinkKeys;
     public static bool AddLinkKey(string appName) => RegisteredLinkKeys.Add(appName);
     public static bool IsLinkKey(string term) => RegisteredLinkKeys.Contains(term);
-    private static readonly HashSet<string> RegisteredLinkKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  
 
 
     private class Config
@@ -57,10 +61,6 @@ public static class AzureConfig
         /// </summary>
         public string DevOpsRepoProjectName { get; set; } = "MyProject";
 
-        // TODO: Make configurable, add Firefox option
-        //[JsonProperty("ChromePath [TODO]")]
-        //public string ChromePath { get; set; } = @"C:\Program Files\Google\Chrome\Application\chrome.exe";
-
         /// <summary>
         /// How long to wait between opening each next Visual Studio solution, in milliseconds.<br/>
         /// A value of at least ~5000 is recommended to allow VS enough time to load the solutions
@@ -74,11 +74,11 @@ public static class AzureConfig
         /// </summary>
         public int UrlDelayMs { get; set; } = 0;
 
-        public List<ToolSuite> ToolSuites { get; private set; } = new List<ToolSuite>();
+        public List<ToolSuite> ToolSuites { get; private set; } = [];
 
         public void RemoveDisabledToolSuites()
         {
-            ToolSuites = ToolSuites.Where(x => x.IsEnabled).ToList();
+            ToolSuites = [.. ToolSuites.Where(x => x.IsEnabled)];
         }
 
         public void RegisterApps()
@@ -100,7 +100,12 @@ public static class AzureConfig
             {
                 var temp = System.IO.Path.GetTempFileName();
                 File.WriteAllText(temp, $"{ex.Message}\r\n\r\n{ex.StackTrace}");
-                System.Diagnostics.Process.Start(@"C:\Program Files (x86)\Notepad++\notepad++.exe", temp);
+                var startInfo = new ProcessStartInfo("notepad++.exe")
+                {
+                    UseShellExecute = true,
+                };
+                startInfo.ArgumentList.Add(temp);
+                Process.Start(startInfo);
                 Thread.Sleep(5000);
                 File.Delete(temp);
                 throw;
@@ -111,13 +116,13 @@ public static class AzureConfig
     private const string FileName = "!PowerAzureRunConfig.json";
 
     /// <summary>
-    /// When debugging the lazy load, the entiry lazy load would throw an exception any time the debugger tries to access AzureConfig.Instance.
-    /// This could be the user hovering over a generated property, reading a value from the watch window, etc.
-    /// To patch it, give the debugger a dummy variable while the actual load is taking place.
+    /// Gives the debugger a dummy variable while the actual load is taking place.<br/><br/>
+    /// Motivation: When debugging the lazy load, the entire lazy load will throw an exception any time the debugger tries to access <c>AzureConfig.Instance</c>.<br/>
+    /// This could happen when the user hovers over a generated property; when the IDE reads a value from the watch window; etc.<br/>
     /// </summary>
     private static Config? _bootstrap = null;
-    private static Lazy<Config> _instance = new Lazy<Config>(() => LoadConfig(false));
-    private static Config LoadConfig(bool shouldWelcomeMessageBlock = false)
+    private static Lazy<Config> _instance = new(() => LoadConfig(false));
+    private static Config LoadConfig(bool shouldWelcomeMessageRunSync = false)
     {
         _bootstrap = new Config()
         {
@@ -127,7 +132,7 @@ public static class AzureConfig
         try
         {
             LoadedConfigPath = GetConfigPath();
-            return Parse(LoadedConfigPath, shouldWelcomeMessageBlock);
+            return Parse(LoadedConfigPath, shouldWelcomeMessageRunSync);
         }
         finally
         {
@@ -142,7 +147,7 @@ public static class AzureConfig
         foreach (var onReloadAction in OnReloadConfig)
             onReloadAction();
     }
-    private static List<Action> OnReloadConfig { get; } = new List<Action>();
+    private static List<Action> OnReloadConfig { get; } = [];
     public static void RegisterPluginReloadAction(Action onReload) => OnReloadConfig.Add(onReload);
 
     public static string LoadedConfigPath { get; private set; } = null!;
@@ -152,7 +157,7 @@ public static class AzureConfig
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         if (!currentDirPath.StartsWith(localAppData))
         {
-            throw new Exception("PowerAzureRun is running from unexpected directory.\r\n\r\n" +
+            throw new Exception("PowerAzureRun is running from an unexpected directory.\r\n\r\n" +
                 $"Expected: %LOCALAPPDATA% ({localAppData})\r\n" +
                 $"Actual: {currentDirPath}"
             ).Show();
@@ -168,7 +173,7 @@ public static class AzureConfig
         return configPath;
     }
 
-    private static Config Parse(string path, bool shouldWelcomeMessageBlock)
+    private static Config Parse(string path, bool shouldWelcomeMessageRunSync)
     {
         string text = File.ReadAllText(path);
         Config? config = JsonConvert.DeserializeObject<Config>(text);
@@ -192,6 +197,7 @@ public static class AzureConfig
         {
             var lines = ser.Split(Environment.NewLine);
 
+            // Add some comments to the config file to help explain some properties.
             void AddCommentToProperty(string propertyName, string comment) => AddCommentAfterFirst($"\"{propertyName}\":", comment);
             void AddCommentAfterFirst(string start, string comment)
             {
@@ -230,15 +236,15 @@ public static class AzureConfig
         if (!madeNew)
             return config!;
 
-        if (shouldWelcomeMessageBlock)
-            WelcomeMessage(path);
+        if (shouldWelcomeMessageRunSync)
+            ShowWelcomeMessage(path);
         else
-            _ = Task.Run(() => WelcomeMessage(path));
+            _ = Task.Run(() => ShowWelcomeMessage(path));
 
         return config!;
     }
 
-    private static void WelcomeMessage(string configPath)
+    private static void ShowWelcomeMessage(string configPath)
     {
         var openFile = MessageBox.Show("Thank you for installing PowerAzureRun!"
                 + "\r\nYour configuration has been initialized."

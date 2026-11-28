@@ -2,20 +2,33 @@
 
 public static class EnumerableExtensions
 {
-    public static IEnumerable<T> ToDbList<T>(this IEnumerable<T> values)
+    extension<T>(IEnumerable<T> source)
     {
+        /// <summary>
+        /// Calls `<c>source.ToList()</c>` in <c>Debug</c> for debugger display viewing.
+        /// </summary>
+        /// <returns>
+        ///     * <c>Debug</c>: `<c>source.ToList();</c>`<br/>
+        ///     * <c>Release</c>: `<c>source;</c>`
+        /// </returns>
+        public IEnumerable<T> ToDbList()
+        {
 #if DEBUG
-        return values.ToList();
+            return source.ToList();
 #else
-    return values;
+            return source;
 #endif
+        }
     }
 
-    public static IEnumerable<T> AddRange<T>(this HashSet<T> hashSet, IEnumerable<T> range)
+    extension<T>(HashSet<T> hashSet)
     {
-        foreach (var item in range)
-            hashSet.Add(item);
+        public IEnumerable<T> AddRange(IEnumerable<T> range)
+        {
+            foreach (var item in range)
+                hashSet.Add(item);
 
-        return range;
+            return range;
+        }
     }
 }

@@ -127,8 +127,8 @@ public class ResultParserTests
 
         foreach (var tool in tools)
         {
-            fileLinks.Add(tool.Solution);
-            fileLinks.Add(tool.Folder);
+            fileLinks.Add(tool.Solution!);
+            fileLinks.Add(tool.Folder!);
         };
 
         List<string> webLinks = [];
@@ -173,8 +173,8 @@ public class ResultParserTests
         var tools = AzureConfig.ToolSuites;
 
         (string search, Func<ResultParser, bool> prop, Func<ToolSuite, (IEnumerable<string> links, bool isFileLink)> link)[] searches = [
-            ("folder", r => r.UseFolder, t => ([t.Folder], true)),
-            ("sln", r => r.UseSln, t => ([t.Solution], true)),
+            ("folder", r => r.UseFolder, t => ([t.Folder!], true)),
+            ("sln", r => r.UseSln, t => ([t.Solution!], true)),
             ("repo", r => r.UseRepo, t => ([t.DevOps.Repo], false)),
             ("commits", r => r.UseCommits, t => ([t.DevOps.Commits], false)),
             ("pushes", r => r.UsePushes, t => ([t.DevOps.Pushes], false)),

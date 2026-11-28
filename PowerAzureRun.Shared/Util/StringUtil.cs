@@ -153,7 +153,7 @@ public static class StringUtil
 
         return input[start..end];
     }
-    #endregion
+    #endregion // Substring extensions
 
 
 
@@ -208,5 +208,5 @@ public static class StringUtil
         staThread.Start();
         staThread.Join();
     }
-    #endregion
+    #endregion // Salvaged from DbStringUtil
 }
