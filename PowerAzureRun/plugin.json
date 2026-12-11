@@ -5,7 +5,7 @@
 	"IsGlobal": false,
 	"Name": "PowerAzureRun",
 	"Author": "Thomas TJ Wills",
-	"Version": "0.1.0",
+	"Version": "1.0.0",
 	"Language": "csharp",
 	"Website": "https://github.com/twills864/PowerAzureRun",
 	"ExecuteFileName": "Community.PowerToys.Run.Plugin.PowerAzureRun.dll",
