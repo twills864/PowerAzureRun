@@ -119,9 +119,9 @@ public class ToolSuite
             },
             Releases = new DevOpsReleaseStringSuite()
             {
-                Dev = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=mine&definitionId={fake.GetHash("utprodRelease", 123)}",
-                QA = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=mine&definitionId={fake.GetHash("qaRelease", 456)}",
-                UT_Prod = Couple($"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=mine&definitionId={{i}}{{i}}{{i}}"),
+                Dev = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=all&definitionId={fake.GetHash("utprodRelease", 123)}",
+                QA = $"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=all&definitionId={fake.GetHash("qaRelease", 456)}",
+                UT_Prod = Couple($"https://dev.azure.com/{AzureConfig.DevOpsRepoOrganizationName}/{AzureConfig.DevOpsRepoProjectName}/_release?_a=releases&view=all&definitionId={{i}}{{i}}{{i}}"),
             }
         };
     }

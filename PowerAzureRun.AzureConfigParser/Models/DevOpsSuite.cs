@@ -28,7 +28,7 @@ public class DevOpsSuite
     public DevOpsPipelineStringSuite? Pipelines { get; set; }
 
     /// <summary>
-    /// <example><code>https://dev.azure.com/myorganization/MyProject/_release?_a=releases&amp;view=mine&amp;definitionId=123</code></example>
+    /// <example><code>https://dev.azure.com/myorganization/MyProject/_release?_a=releases&amp;view=all&amp;definitionId=123</code></example>
     /// </summary>
     public DevOpsReleaseStringSuite? Releases { get; set; }
 

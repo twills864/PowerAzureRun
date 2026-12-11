@@ -21,12 +21,12 @@
           ]
         },
         "Releases": {
-          "____Dev": "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=mine&definitionId=123",
-          "_____QA": "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=mine&definitionId=456",
+          "____Dev": "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=all&definitionId=123",
+          "_____QA": "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=all&definitionId=456",
           "UT/Prod": [ // Also supports arrays.
-            "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=mine&definitionId=111",
-            "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=mine&definitionId=222",
-            "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=mine&definitionId=333"
+            "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=all&definitionId=111",
+            "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=all&definitionId=222",
+            "https://dev.azure.com/myorganization/MyOrganization/_release?_a=releases&view=all&definitionId=333"
           ]
         }
       },

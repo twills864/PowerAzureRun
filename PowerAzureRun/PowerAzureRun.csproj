@@ -58,6 +58,7 @@
 
     <ItemGroup>
         <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     </ItemGroup>
 
     <ItemGroup>
